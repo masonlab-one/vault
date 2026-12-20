@@ -38,15 +38,30 @@ public sealed class OracleVaultFixture : VaultDatabaseFixture
 
     public override async Task DropLoginAsync(string name)
     {
-        // A user with sessions cannot be dropped: end them first, as the vault's revocation does.
-        await ExecuteAdminAsync($"""
-            BEGIN
-              FOR s IN (SELECT sid, serial# AS serial FROM v$session WHERE username = '{name.ToUpperInvariant()}') LOOP
-                EXECUTE IMMEDIATE 'ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial || ''' IMMEDIATE';
-              END LOOP;
-            END;
-            """);
-        await ExecuteAdminAsync($"DROP USER {name} CASCADE");
+        // A user with sessions cannot be dropped: end them first, as the vault's revocation does. KILL SESSION can
+        // return before the session is gone, so DROP USER may still meet ORA-01940 for a moment: kill again and retry.
+        for (var attempt = 1; ; attempt++)
+        {
+            await ExecuteAdminAsync($"""
+                BEGIN
+                  FOR s IN (SELECT sid, serial# AS serial FROM v$session WHERE username = '{name.ToUpperInvariant()}') LOOP
+                    BEGIN
+                      EXECUTE IMMEDIATE 'ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial || ''' IMMEDIATE';
+                    EXCEPTION WHEN OTHERS THEN NULL;
+                    END;
+                  END LOOP;
+                END;
+                """);
+            try
+            {
+                await ExecuteAdminAsync($"DROP USER {name} CASCADE");
+                return;
+            }
+            catch (OracleException e) when (e.Number == 1940 && attempt < 40)
+            {
+                await Task.Delay(250);
+            }
+        }
     }
 
     protected override async Task<string> StartDatabaseAsync(INetwork network)

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Data.Common;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -36,7 +37,16 @@ public sealed class SimulatedVault(VaultDatabaseFixture fixture) : HttpMessageHa
     {
         if (leases.TryRemove(leaseId, out var lease))
         {
-            await fixture.DropLoginAsync(lease.User);
+            try
+            {
+                await fixture.DropLoginAsync(lease.User);
+            }
+            catch (DbException)
+            {
+                // Like the vault, keep a lease whose revocation failed so that a later revoke can retry it.
+                leases[leaseId] = lease;
+                throw;
+            }
         }
     }
 
@@ -83,7 +93,16 @@ public sealed class SimulatedVault(VaultDatabaseFixture fixture) : HttpMessageHa
 
         if (request.Method == HttpMethod.Put && path == "/v1/sys/leases/revoke")
         {
-            await RevokeAsync(JsonElement.Parse(body).GetProperty("lease_id").GetString()!);
+            try
+            {
+                await RevokeAsync(JsonElement.Parse(body).GetProperty("lease_id").GetString()!);
+            }
+            catch (DbException e)
+            {
+                // The vault answers a failed revocation with 500.
+                return Json(JsonSerializer.Serialize(new { errors = new[] { e.Message } }), HttpStatusCode.InternalServerError);
+            }
+
             return new HttpResponseMessage(HttpStatusCode.NoContent);
         }
 
