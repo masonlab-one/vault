@@ -1,0 +1,138 @@
+#nullable enable
+MasonLab.Vault.Database.Application.DbDriverHooks
+MasonLab.Vault.Database.Application.DbDriverHooks.<Clone>$() -> MasonLab.Vault.Database.Application.DbDriverHooks!
+MasonLab.Vault.Database.Application.DbDriverHooks.ClearPool.get -> System.Action<System.Data.Common.DbConnection!>?
+MasonLab.Vault.Database.Application.DbDriverHooks.ClearPool.init -> void
+MasonLab.Vault.Database.Application.DbDriverHooks.DbDriverHooks() -> void
+MasonLab.Vault.Database.Application.DbDriverHooks.Equals(MasonLab.Vault.Database.Application.DbDriverHooks? other) -> bool
+MasonLab.Vault.Database.Application.DbDriverHooks.IsAuthenticationFailure.get -> System.Func<System.Exception!, bool>!
+MasonLab.Vault.Database.Application.DbDriverHooks.IsAuthenticationFailure.init -> void
+MasonLab.Vault.Database.Application.DbDriverHooks.PasswordKey.get -> string!
+MasonLab.Vault.Database.Application.DbDriverHooks.PasswordKey.init -> void
+MasonLab.Vault.Database.Application.DbDriverHooks.UsernameKey.get -> string!
+MasonLab.Vault.Database.Application.DbDriverHooks.UsernameKey.init -> void
+MasonLab.Vault.Database.Application.DbDriverHooks.WithCredentials(string! connectionString, MasonLab.Vault.Database.Domain.DatabaseCredentials? credentials, System.Data.Common.DbProviderFactory? factory = null) -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Address.get -> System.Uri?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Address.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.AuthMethod.get -> MasonLab.Vault.Database.Domain.VaultAuthMethod
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.AuthMethod.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.AuthMount.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.AuthMount.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.DataSourceName.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.DataSourceName.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.EffectiveDataSourceName.get -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.FailureRetryDelay.get -> System.TimeSpan
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.FailureRetryDelay.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.InvalidationGap.get -> System.TimeSpan
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.InvalidationGap.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KubernetesRole.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KubernetesRole.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KubernetesTokenFile.get -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KubernetesTokenFile.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Mount.get -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Mount.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Namespace.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Namespace.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RefreshRatio.get -> double
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RefreshRatio.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RequestTimeout.get -> System.TimeSpan
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RequestTimeout.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RetiredPoolDrainTime.get -> System.TimeSpan
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RetiredPoolDrainTime.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RevokeRetiredLeases.get -> bool
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RevokeRetiredLeases.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Role.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Role.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RoleId.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RoleId.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RoleKind.get -> MasonLab.Vault.Database.Domain.VaultRoleKind
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RoleKind.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RotationGrace.get -> System.TimeSpan
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.RotationGrace.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.SecretId.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.SecretId.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.SecretIdFile.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.SecretIdFile.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.StaticRecheckInterval.get -> System.TimeSpan
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.StaticRecheckInterval.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Token.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Token.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.TokenFile.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.TokenFile.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.Validate() -> System.Collections.Generic.IReadOnlyList<string!>!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.VaultDatabaseOptions() -> void
+MasonLab.Vault.Database.Domain.DatabaseCredentials
+MasonLab.Vault.Database.Domain.DatabaseCredentials.ExpiresAt.get -> System.DateTimeOffset
+MasonLab.Vault.Database.Domain.DatabaseCredentials.IssuedAt.get -> System.DateTimeOffset
+MasonLab.Vault.Database.Domain.DatabaseCredentials.Kind.get -> MasonLab.Vault.Database.Domain.VaultRoleKind
+MasonLab.Vault.Database.Domain.DatabaseCredentials.LeaseDuration.get -> System.TimeSpan
+MasonLab.Vault.Database.Domain.DatabaseCredentials.LeaseId.get -> string?
+MasonLab.Vault.Database.Domain.DatabaseCredentials.Password.get -> string!
+MasonLab.Vault.Database.Domain.DatabaseCredentials.RefreshAt.get -> System.DateTimeOffset
+MasonLab.Vault.Database.Domain.DatabaseCredentials.Renewable.get -> bool
+MasonLab.Vault.Database.Domain.DatabaseCredentials.Username.get -> string!
+MasonLab.Vault.Database.Domain.VaultAuthMethod
+MasonLab.Vault.Database.Domain.VaultAuthMethod.AppRole = 1 -> MasonLab.Vault.Database.Domain.VaultAuthMethod
+MasonLab.Vault.Database.Domain.VaultAuthMethod.Kubernetes = 2 -> MasonLab.Vault.Database.Domain.VaultAuthMethod
+MasonLab.Vault.Database.Domain.VaultAuthMethod.Token = 0 -> MasonLab.Vault.Database.Domain.VaultAuthMethod
+MasonLab.Vault.Database.Domain.VaultCredentialException
+MasonLab.Vault.Database.Domain.VaultCredentialException.StatusCode.get -> int?
+MasonLab.Vault.Database.Domain.VaultCredentialException.VaultCredentialException() -> void
+MasonLab.Vault.Database.Domain.VaultCredentialException.VaultCredentialException(string! message) -> void
+MasonLab.Vault.Database.Domain.VaultCredentialException.VaultCredentialException(string! message, System.Exception! innerException) -> void
+MasonLab.Vault.Database.Domain.VaultCredentialException.VaultCredentialException(string! message, int statusCode) -> void
+MasonLab.Vault.Database.Domain.VaultRoleKind
+MasonLab.Vault.Database.Domain.VaultRoleKind.Dynamic = 1 -> MasonLab.Vault.Database.Domain.VaultRoleKind
+MasonLab.Vault.Database.Domain.VaultRoleKind.Static = 0 -> MasonLab.Vault.Database.Domain.VaultRoleKind
+MasonLab.Vault.Database.Infrastructure.LoginRetirement
+MasonLab.Vault.Database.Infrastructure.LoginRetirement.Dispose() -> void
+MasonLab.Vault.Database.Infrastructure.LoginRetirement.DisposeAsync() -> System.Threading.Tasks.ValueTask
+MasonLab.Vault.Database.Infrastructure.LoginRetirement.LoginRetirement(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider) -> void
+MasonLab.Vault.Database.Infrastructure.LoginRetirement.Pending.get -> int
+MasonLab.Vault.Database.Infrastructure.LoginRetirement.Retire(MasonLab.Vault.Database.Domain.DatabaseCredentials! login, MasonLab.Vault.Database.Domain.DatabaseCredentials! replacement, System.Func<System.Threading.Tasks.ValueTask>? cleanup) -> void
+MasonLab.Vault.Database.Infrastructure.VaultDataSource
+MasonLab.Vault.Database.Infrastructure.VaultDataSource.GetLoginDataSource() -> System.Data.Common.DbDataSource!
+MasonLab.Vault.Database.Infrastructure.VaultDataSource.GetLoginDataSource(MasonLab.Vault.Database.Domain.DatabaseCredentials! login) -> System.Data.Common.DbDataSource!
+MasonLab.Vault.Database.Infrastructure.VaultDataSource.Provider.get -> MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!
+MasonLab.Vault.Database.Infrastructure.VaultDataSource.VaultDataSource(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider) -> void
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.Current.get -> MasonLab.Vault.Database.Domain.DatabaseCredentials?
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.Dispose() -> void
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.GetCredentials() -> MasonLab.Vault.Database.Domain.DatabaseCredentials!
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.GetCredentialsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<MasonLab.Vault.Database.Domain.DatabaseCredentials!>
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.Invalidate() -> bool
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.Options.get -> MasonLab.Vault.Database.Application.VaultDatabaseOptions!
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.RevokeAsync(MasonLab.Vault.Database.Domain.DatabaseCredentials! credentials, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.TimeProvider.get -> System.TimeProvider!
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.VaultDatabaseCredentialProvider(MasonLab.Vault.Database.Application.VaultDatabaseOptions! options, System.Net.Http.HttpClient? httpClient = null, System.TimeProvider? timeProvider = null, Microsoft.Extensions.Logging.ILogger<MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!>? logger = null) -> void
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseServiceCollectionExtensions
+MasonLab.Vault.Database.Infrastructure.VaultDbDataSource
+MasonLab.Vault.Database.Infrastructure.VaultDbDataSource.Factory.get -> System.Data.Common.DbProviderFactory!
+MasonLab.Vault.Database.Infrastructure.VaultDbDataSource.GetConnectionString() -> string!
+MasonLab.Vault.Database.Infrastructure.VaultDbDataSource.Hooks.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
+abstract MasonLab.Vault.Database.Infrastructure.VaultDataSource.CreateLoginDataSource(MasonLab.Vault.Database.Domain.DatabaseCredentials! login) -> System.Data.Common.DbDataSource!
+abstract MasonLab.Vault.Database.Infrastructure.VaultDataSource.IsAuthenticationFailure(System.Exception! exception) -> bool
+const MasonLab.Vault.Database.Application.VaultDatabaseOptions.SectionName = "VaultDatabase" -> string!
+override MasonLab.Vault.Database.Application.DbDriverHooks.Equals(object? obj) -> bool
+override MasonLab.Vault.Database.Application.DbDriverHooks.GetHashCode() -> int
+override MasonLab.Vault.Database.Application.DbDriverHooks.ToString() -> string!
+override MasonLab.Vault.Database.Domain.DatabaseCredentials.ToString() -> string!
+override MasonLab.Vault.Database.Infrastructure.VaultDataSource.ConnectionString.get -> string!
+override MasonLab.Vault.Database.Infrastructure.VaultDataSource.CreateDbConnection() -> System.Data.Common.DbConnection!
+override MasonLab.Vault.Database.Infrastructure.VaultDataSource.Dispose(bool disposing) -> void
+override MasonLab.Vault.Database.Infrastructure.VaultDataSource.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
+override MasonLab.Vault.Database.Infrastructure.VaultDataSource.OpenDbConnection() -> System.Data.Common.DbConnection!
+override MasonLab.Vault.Database.Infrastructure.VaultDataSource.OpenDbConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Data.Common.DbConnection!>
+static MasonLab.Vault.Database.Application.DbDriverHooks.Default.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
+static MasonLab.Vault.Database.Application.DbDriverHooks.IsSqlStateAuthenticationFailure(System.Exception! exception) -> bool
+static MasonLab.Vault.Database.Application.DbDriverHooks.operator !=(MasonLab.Vault.Database.Application.DbDriverHooks? left, MasonLab.Vault.Database.Application.DbDriverHooks? right) -> bool
+static MasonLab.Vault.Database.Application.DbDriverHooks.operator ==(MasonLab.Vault.Database.Application.DbDriverHooks? left, MasonLab.Vault.Database.Application.DbDriverHooks? right) -> bool
+static MasonLab.Vault.Database.Infrastructure.VaultDatabaseServiceCollectionExtensions.AddVaultDatabaseCredentials(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static MasonLab.Vault.Database.Infrastructure.VaultDatabaseServiceCollectionExtensions.AddVaultDbDataSource(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Data.Common.DbProviderFactory! factory, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null, MasonLab.Vault.Database.Application.DbDriverHooks? hooks = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static MasonLab.Vault.Database.Infrastructure.VaultDbDataSource.Create(System.Data.Common.DbProviderFactory! factory, string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Database.Application.DbDriverHooks? hooks = null) -> MasonLab.Vault.Database.Infrastructure.VaultDbDataSource!
+virtual MasonLab.Vault.Database.Infrastructure.VaultDataSource.CreateLoginConnection(System.Data.Common.DbDataSource! dataSource, MasonLab.Vault.Database.Domain.DatabaseCredentials! login) -> System.Data.Common.DbConnection!
+virtual MasonLab.Vault.Database.Infrastructure.VaultDataSource.OpenLoginConnection(System.Data.Common.DbDataSource! dataSource, MasonLab.Vault.Database.Domain.DatabaseCredentials! login) -> System.Data.Common.DbConnection!
+virtual MasonLab.Vault.Database.Infrastructure.VaultDataSource.OpenLoginConnectionAsync(System.Data.Common.DbDataSource! dataSource, MasonLab.Vault.Database.Domain.DatabaseCredentials! login, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Data.Common.DbConnection!>
+virtual MasonLab.Vault.Database.Infrastructure.VaultDataSource.PasswordInConnectionString.get -> bool
+virtual MasonLab.Vault.Database.Infrastructure.VaultDataSource.RetireLoginDataSourceAsync(System.Data.Common.DbDataSource! dataSource) -> System.Threading.Tasks.ValueTask

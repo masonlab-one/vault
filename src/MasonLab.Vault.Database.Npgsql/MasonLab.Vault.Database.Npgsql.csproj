@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Vault.Database.Npgsql</PackageId>
+    <Description>Npgsql provider for MasonLab.Vault.Database: rotating PostgreSQL credentials from the HashiCorp Vault or OpenBao database secrets engine through Npgsql's password provider (the password is asked for at each physical open), a data source per login for dynamic roles, PostgreSQL's 28P01 recognised by Npgsql's own connection span, one retry on a rejected password, and UseVaultCredentials on NpgsqlDataSourceBuilder.</Description>
+    <PackageTags>npgsql;postgresql;vault;openbao;hashicorp-vault;secrets;credentials;rotation;database-secrets-engine;efcore</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Vault.Database/MasonLab.Vault.Database.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Vault.Database.Npgsql.Tests" />
+  </ItemGroup>
+</Project>

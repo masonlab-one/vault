@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    # One pull request a week for every NuGet update, so related bumps (xunit.v3 and its runner) land together.
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # The packages deliberately build on the oldest supported lines, pinned per target framework where the dependency
+      # ships one major per .NET release (Npgsql and EF Core 10 on .NET 10, 11 on .NET 11). A major bump would force newer
+      # packages on every consumer or break the per-framework pins: raise them by hand, when a .NET release comes or goes.
+      # Patch and minor updates still come through.
+      - dependency-name: "Npgsql"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "MySql.EntityFrameworkCore"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Oracle.EntityFrameworkCore"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Oracle.ManagedDataAccess.Core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Data.SqlClient"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "MySqlConnector"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]

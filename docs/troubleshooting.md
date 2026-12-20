@@ -1,0 +1,93 @@
+# Troubleshooting and FAQ
+
+_Step 10 of 10 in the [reading order](README.md#reading-order)._
+
+Fixes for the errors people hit first, and answers to common questions.
+
+## Errors
+
+### `The vault refused the database credentials read at database/static-creds/app: HTTP 403 (permission denied …)`
+
+The token's policy lacks `read` on that path, or the path is wrong. Check `Mount`, `Role` and `RoleKind`: a static role
+is read at `static-creds/`, a dynamic one at `creds/`.
+
+### `The vault refused the database credentials read …: HTTP 400: unknown role: …`
+
+The role does not exist on that mount, or `RoleKind` names the wrong kind.
+
+### `The vault refused the … HTTP 503 (sealed or in standby)`
+
+The vault is sealed or the node is a standby without request forwarding. The held login keeps being served until it
+expires.
+
+### `NpgsqlDataSource is registered for static roles only`
+
+A dynamic role's user name changes with every lease. Inject `DbDataSource` or `VaultNpgsqlDataSource`, and pass the
+latter to EF Core's `UseNpgsql`, or use the EF Core interceptor.
+
+### A rejected login (`28P01`, `18456`, `1045`, `ORA-01017`) reaches my code
+
+Through a package data source or the EF Core interceptor this means the fresh login was rejected too: the vault's
+stored password differs from the database's (someone changed it in the database directly). Rotate it through the vault
+(`vault write -f database/rotate-role/<role>`). Through a driver's own data source (`UseVaultCredentials` on a builder)
+one failed open per rejection is expected; the next open uses a fresh login.
+
+### A rejected login is not retried with a driver that has no package
+
+The generic test looks for SQLSTATE `28000` or `28P01`. Drivers that set none (MySql.Data, for one) need their own
+`IsAuthenticationFailure` in `DbDriverHooks`; see [Choose a provider](flows/choose-a-provider.md).
+
+### `The keyword 'user id' is not supported` or a similar connection string error
+
+The driver names the user name or password key differently. Set `UsernameKey` and `PasswordKey` in `DbDriverHooks`.
+
+### Two data sources share a role
+
+Give each its own `VaultDatabaseCredentialProvider`, or share one provider: a provider serves one role, and any number
+of data sources and EF Core contexts can use it.
+
+### Revocation warnings after a dynamic login is replaced
+
+Add `update` on `sys/leases/revoke` to the policy, or set `RevokeRetiredLeases = false` to let the vault drop old
+logins at their max TTL.
+
+## Questions
+
+### Does it work with OpenBao and HashiCorp Vault?
+
+Yes. The test suite runs PostgreSQL 17 and MySQL 8.4 against both in dev mode. SQL Server 2022 runs against HashiCorp
+Vault, because OpenBao ships no SQL Server plugin. Oracle's plugin ships in neither image (it needs Oracle Instant
+Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated in process.
+
+### Is there a SQLite package?
+
+No. SQLite has no logins, so there is nothing for a vault to issue or rotate.
+
+### Why does Npgsql not use `UsePeriodicPasswordProvider`?
+
+Npgsql's periodic provider refreshes on a fixed interval and cannot be told to refresh now. The package uses
+`UsePasswordProvider`, which Npgsql calls at each physical open, and serves it from its own cache, so it can refresh at
+the vault's TTL and at once after a rejected password. MySqlConnector's builder only offers a periodic provider, so
+`UseVaultCredentials` on `MySqlDataSourceBuilder` uses it with a short interval; `VaultMySqlDataSource` uses the
+per-connection password callback instead.
+
+### Does every connection call the vault?
+
+No. Every open asks the provider, which answers from its cache until the refresh time. The vault is called once per
+refresh, shared by all concurrent callers.
+
+### How do I trust a private CA?
+
+Pass an `HttpClient` built on your own `SocketsHttpHandler` (with `SslOptions.RemoteCertificateValidationCallback` or a
+custom trust store) to `VaultDatabaseCredentialProvider`. With dependency injection, register your own
+`VaultDatabaseCredentialProvider` singleton before calling an `Add…DataSource` method; the packages keep yours.
+
+### Can I use Vault Agent?
+
+Yes: point `TokenFile` at the agent's sink. The file is read again at every sign-in.
+
+---
+
+<!-- nav -->
+- Previous: [API reference](reference.md)
+- [Documentation home](README.md)

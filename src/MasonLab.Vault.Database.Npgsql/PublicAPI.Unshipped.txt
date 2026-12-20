@@ -1,0 +1,14 @@
+#nullable enable
+MasonLab.Vault.Database.Npgsql.VaultNpgsql
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource.CreateConnection() -> Npgsql.NpgsqlConnection!
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource.Current.get -> Npgsql.NpgsqlDataSource!
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource.OpenConnection() -> Npgsql.NpgsqlConnection!
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource.OpenConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Npgsql.NpgsqlConnection!>
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSourceBuilderExtensions
+MasonLab.Vault.Database.Npgsql.VaultNpgsqlServiceCollectionExtensions
+static MasonLab.Vault.Database.Npgsql.VaultNpgsql.Hooks.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
+static MasonLab.Vault.Database.Npgsql.VaultNpgsql.IsAuthenticationFailure(System.Exception! exception) -> bool
+static MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource.Create(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, System.Action<Npgsql.NpgsqlDataSourceBuilder!>? configure = null, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSource!
+static MasonLab.Vault.Database.Npgsql.VaultNpgsqlDataSourceBuilderExtensions.UseVaultCredentials(this Npgsql.NpgsqlDataSourceBuilder! builder, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider) -> Npgsql.NpgsqlDataSourceBuilder!
+static MasonLab.Vault.Database.Npgsql.VaultNpgsqlServiceCollectionExtensions.AddVaultNpgsqlDataSource(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null, System.Action<Npgsql.NpgsqlDataSourceBuilder!>? configureDataSource = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

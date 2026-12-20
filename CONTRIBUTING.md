@@ -1,0 +1,51 @@
+# Contributing
+
+Thanks for helping. A few rules keep the packages small and dependable:
+
+1. **Small and dependency-light.** The core depends only on the `Microsoft.Extensions.*` abstractions and talks to the
+   vault with a plain `HttpClient`. Each provider package adds exactly one driver (or EF Core Relational). Open an issue
+   before adding a dependency.
+2. **Generic first.** Behaviour every driver needs lives in the core (`VaultDataSource`, `VaultDbDataSource`,
+   `LoginRetirement`, `DbDriverHooks`). A provider package only overrides what its driver does better: error codes,
+   pool clearing, a password callback.
+3. **Tests first.** Every behaviour change comes with a test, run on every target framework. Unit tests use a fake vault
+   handler, a fake ADO.NET driver and `FakeTimeProvider`; integration tests start the database and a dev-mode vault in
+   Docker. A new provider package gets the shared `ProviderScenarios` against its real database.
+4. **Layers.** The core keeps its source in `Domain/`, `Application/` and `Infrastructure/`, one type per file, the
+   namespace following the folder; Domain references nothing of ours, Application references Domain, Infrastructure
+   both, and no layer references a driver. Provider packages are flat: one folder, one namespace. `LayeringTests` and
+   `FileShapeTests` check this.
+5. **Public API.** Each package tracks its public surface in `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`. A
+   build fails if you add, change or remove a public member without updating them (run
+   `dotnet format analyzers src/<package> --diagnostics RS0016` to add new entries). Removing or changing a shipped
+   entry is a breaking change.
+6. **No secrets in text.** Never log or put in an exception message a token, secret ID or password.
+7. **Changelog.** Add a line under `[Unreleased]` in `CHANGELOG.md`.
+
+No contributor licence agreement is needed: contributions are accepted under the project's MIT OR Apache-2.0 licence.
+
+## Reporting security issues
+
+See [SECURITY.md](SECURITY.md). Please don't open a public issue.
+
+## Build and test
+
+You need the .NET 11 SDK (it builds the .NET 10 target too) and Docker for the integration tests.
+
+```sh
+dotnet test --max-parallel-test-modules 2
+```
+
+The integration tests start PostgreSQL 17, SQL Server 2022, MySQL 8.4 and Oracle Database 23ai Free, each beside a
+dev-mode vault (OpenBao by default). SQL Server always runs HashiCorp Vault, because OpenBao ships no SQL Server plugin;
+Oracle runs against the vault HTTP API simulated in the test suite, because neither vault image ships the Oracle plugin.
+Limiting parallel test modules keeps memory in check. Without Docker the integration tests are skipped locally; with
+`CI=true` they fail instead. To run them against HashiCorp Vault instead of OpenBao, set
+`VAULT_IMAGE=hashicorp/vault:<version>`.
+
+The build treats warnings as errors, and `dotnet format --verify-no-changes` must be clean.
+
+## Releasing (maintainers)
+
+The full release flow, with the checks each step runs, is in
+[RELEASING.md](https://github.com/masonlab-one/vault/blob/main/RELEASING.md).

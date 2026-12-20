@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). From 1.0.0 on, a breaking change to the public API (tracked
+in each package's `PublicAPI.*.txt`) needs a new major version. All packages in this repository share one version.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-20
+
+### Added
+
+- `MasonLab.Vault.Database` (core):
+  - `VaultDatabaseCredentialProvider`: reads static (`static-creds`) and dynamic (`creds`) logins from the Vault or
+    OpenBao database secrets engine, caches them until shortly after the next rotation or 2/3 of the lease, renews
+    dynamic leases and issues a new login when the max TTL caps them, and shares one vault call between concurrent
+    callers.
+  - Token (direct or from a file), AppRole and Kubernetes auth, with token renewal and a new sign-in when the vault
+    refuses the token.
+  - `VaultDbDataSource`: a generic `DbDataSource` over any `DbProviderFactory` that writes the current login into the
+    connection string, keeps one pool per login, clears and revokes replaced logins after a drain time, and retries an
+    open once when the database rejects the login.
+  - `DbDriverHooks`: connection string keys, the rejected-login test (SQLSTATE `28000`/`28P01` by default) and pool
+    clearing, as a record that provider presets are built from.
+  - `VaultDataSource`, the base class for driver-specific data sources, and `LoginRetirement`, which drains, cleans up
+    and revokes replaced logins.
+  - `AddVaultDatabaseCredentials` and `AddVaultDbDataSource` for Microsoft.Extensions.DependencyInjection.
+- `MasonLab.Vault.Database.EntityFrameworkCore`: `VaultCredentialsInterceptor` and `UseVaultCredentials` on
+  `DbContextOptionsBuilder`, for any EF Core relational provider: the login is written before EF Core opens a
+  connection, and the open is retried once on a rejected login.
+- `MasonLab.Vault.Database.Npgsql`: `VaultNpgsqlDataSource` (Npgsql's password provider, one data source per login, retry
+  on `28P01`), `UseVaultCredentials` on `NpgsqlDataSourceBuilder` with rejected logins detected through Npgsql's
+  connection-open trace, `VaultNpgsql.Hooks`, `AddVaultNpgsqlDataSource`.
+- `MasonLab.Vault.Database.SqlClient`: `VaultSqlClient.Hooks` (error `18456`, `SqlConnection.ClearPool`),
+  `VaultSqlClient.CreateDataSource`, `AddVaultSqlClientDataSource`.
+- `MasonLab.Vault.Database.MySqlConnector`: `VaultMySqlDataSource` (password callback, one `MySqlDataSource` per user
+  name, retry on `1045`), `UseVaultCredentials` on `MySqlDataSourceBuilder`, `VaultMySqlConnector.Hooks`,
+  `AddVaultMySqlDataSource`.
+- `MasonLab.Vault.Database.Oracle`: `VaultOracle.Hooks` (`ORA-01017`, `OracleConnection.ClearPool`),
+  `VaultOracle.CreateDataSource`, `AddVaultOracleDataSource`.
+
+[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/masonlab-one/vault/releases/tag/v0.1.0
