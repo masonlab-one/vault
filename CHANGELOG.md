@@ -7,6 +7,8 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
 ### Added
 
 - `MasonLab.Vault.Database.MongoDB`: `VaultMongoClient`, which holds one `MongoClient` per login from the vault's
@@ -56,5 +58,6 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
 - `MasonLab.Vault.Database.Oracle`: `VaultOracle.Hooks` (`ORA-01017`, `OracleConnection.ClearPool`),
   `VaultOracle.CreateDataSource`, `AddVaultOracleDataSource`.
 
-[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/masonlab-one/vault/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/masonlab-one/vault/releases/tag/v0.1.0
