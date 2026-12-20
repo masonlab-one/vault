@@ -11,10 +11,10 @@
     <Authors>MasonLab</Authors>
     <Copyright>Copyright (c) MasonLab contributors</Copyright>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/masonlab-one/vault-database</RepositoryUrl>
+    <RepositoryUrl>https://github.com/masonlab-one/vault</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageProjectUrl>https://docs.masonlab.one/packages/vault-database/</PackageProjectUrl>
-    <PackageReleaseNotes>https://github.com/masonlab-one/vault-database/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    <PackageProjectUrl>https://docs.masonlab.one/packages/vault/</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/masonlab-one/vault/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <!-- Source Link (built into the .NET SDK), symbols and reproducible builds. -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>

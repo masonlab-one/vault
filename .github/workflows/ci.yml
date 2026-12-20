@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Package links point at the docs site
         run: |
-          grep -q "<PackageProjectUrl>https://docs.masonlab.one/packages/vault-database/</PackageProjectUrl>" Directory.Build.props || { echo "::error::PackageProjectUrl in Directory.Build.props must be https://docs.masonlab.one/packages/vault-database/"; exit 1; }
-          grep -qF "https://docs.masonlab.one/packages/vault-database/" README.md || { echo "::error::README.md must link https://docs.masonlab.one/packages/vault-database/"; exit 1; }
+          grep -q "<PackageProjectUrl>https://docs.masonlab.one/packages/vault/</PackageProjectUrl>" Directory.Build.props || { echo "::error::PackageProjectUrl in Directory.Build.props must be https://docs.masonlab.one/packages/vault/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/vault/" README.md || { echo "::error::README.md must link https://docs.masonlab.one/packages/vault/"; exit 1; }
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |

@@ -48,4 +48,4 @@ The build treats warnings as errors, and `dotnet format --verify-no-changes` mus
 ## Releasing (maintainers)
 
 The full release flow, with the checks each step runs, is in
-[RELEASING.md](https://github.com/masonlab-one/vault-database/blob/main/RELEASING.md).
+[RELEASING.md](https://github.com/masonlab-one/vault/blob/main/RELEASING.md).

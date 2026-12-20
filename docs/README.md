@@ -1,7 +1,7 @@
 # MasonLab.Vault.Database documentation
 
 How the packages work, from first install to every flow inside them. New here? Go to
-[Getting started](getting-started.md). The project [README](https://github.com/masonlab-one/vault-database#readme) has
+[Getting started](getting-started.md). The project [README](https://github.com/masonlab-one/vault#readme) has
 the short pitch and quick reference.
 
 ## Reading order

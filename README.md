@@ -1,13 +1,13 @@
-<p align="center"><img src="https://raw.githubusercontent.com/masonlab-one/vault-database/main/assets/logo.png" alt="MasonLab" width="96"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/masonlab-one/vault/main/assets/logo.png" alt="MasonLab" width="96"></p>
 
 # MasonLab.Vault.Database
 
-[![CI](https://github.com/masonlab-one/vault-database/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/masonlab-one/vault-database/actions/workflows/ci.yml)
+[![CI](https://github.com/masonlab-one/vault/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/masonlab-one/vault/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/MasonLab.Vault.Database?label=NuGet)](https://www.nuget.org/packages/MasonLab.Vault.Database)
 [![NuGet downloads](https://img.shields.io/nuget/dt/MasonLab.Vault.Database?label=downloads)](https://www.nuget.org/packages/MasonLab.Vault.Database)
 [![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4)](https://dotnet.microsoft.com/)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/masonlab-one/vault-database#licence)
-[![Docs](https://img.shields.io/badge/docs-docs.masonlab.one-2563EB)](https://docs.masonlab.one/packages/vault-database/)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/masonlab-one/vault#licence)
+[![Docs](https://img.shields.io/badge/docs-docs.masonlab.one-2563EB)](https://docs.masonlab.one/packages/vault/)
 
 Rotating database credentials for .NET, straight from the
 [HashiCorp Vault](https://developer.hashicorp.com/vault/docs/secrets/databases) or
@@ -147,8 +147,8 @@ failed background refresh keeps it until it expires, so a vault restart does not
 ## Documentation
 
 Full guides, one page per flow with diagrams, the API reference and troubleshooting:
-[docs.masonlab.one/packages/vault-database](https://docs.masonlab.one/packages/vault-database/). The same pages live in
-[docs/](https://github.com/masonlab-one/vault-database/tree/main/docs).
+[docs.masonlab.one/packages/vault](https://docs.masonlab.one/packages/vault/). The same pages live in
+[docs/](https://github.com/masonlab-one/vault/tree/main/docs).
 
 ## Compatibility
 
@@ -163,11 +163,11 @@ All on .NET 10 and 11.
 
 ## Contributing
 
-See [CONTRIBUTING.md](https://github.com/masonlab-one/vault-database/blob/main/CONTRIBUTING.md). Security issues: see
-[SECURITY.md](https://github.com/masonlab-one/vault-database/blob/main/SECURITY.md).
+See [CONTRIBUTING.md](https://github.com/masonlab-one/vault/blob/main/CONTRIBUTING.md). Security issues: see
+[SECURITY.md](https://github.com/masonlab-one/vault/blob/main/SECURITY.md).
 
 ## Licence
 
-Licensed under either of [MIT](https://github.com/masonlab-one/vault-database/blob/main/LICENSE-MIT) or
-[Apache-2.0](https://github.com/masonlab-one/vault-database/blob/main/LICENSE-APACHE), at your option. Vault is a
+Licensed under either of [MIT](https://github.com/masonlab-one/vault/blob/main/LICENSE-MIT) or
+[Apache-2.0](https://github.com/masonlab-one/vault/blob/main/LICENSE-APACHE), at your option. Vault is a
 trademark of HashiCorp; OpenBao is a Linux Foundation project. This package is not affiliated with either.
