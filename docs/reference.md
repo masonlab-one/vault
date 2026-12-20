@@ -1,6 +1,6 @@
 # API reference
 
-_Step 9 of 10 in the [reading order](README.md#reading-order)._
+_Step 10 of 11 in the [reading order](README.md#reading-order)._
 
 Every public type in the packages, the options they read, and the behaviour you can rely on. The core's namespaces
 follow its layers: `MasonLab.Vault.Database.Domain` (values), `MasonLab.Vault.Database.Application` (options and driver
@@ -22,6 +22,9 @@ package has one namespace named after it.
 | `AddVaultMySqlDataSource(connectionString, [configureOptions], [configureDataSource])`, `VaultMySqlDataSource.Create(…)` | MySqlConnector | `VaultMySqlDataSource`. |
 | `UseVaultCredentials(provider, [refreshInterval])` on `MySqlDataSourceBuilder` | MySqlConnector | A static role's login on a plain MySqlConnector data source. |
 | `AddVaultOracleDataSource(connectionString, [configureOptions])`, `VaultOracle.CreateDataSource(connectionString, provider)` | Oracle | The generic data source over ODP.NET with its hooks. |
+| `AddVaultMongoClient(connectionString, [configureOptions], [configureClient])` | MongoDB | Registers the provider, `VaultMongoClient` and, when the connection string names a database, a transient `IMongoDatabase`. Not `IMongoClient`. See [Use MongoDB](flows/mongodb.md). |
+| `VaultMongoClient.Create(connectionString, provider, options)`, `VaultMongoClient.Create(settings, provider, options)` | MongoDB | The holder without dependency injection; `options` may be null. |
+| `UseVaultMongoDB(client, databaseName)` on `DbContextOptionsBuilder` and `DbContextOptionsBuilder<TContext>` | MongoDB.EntityFrameworkCore | The MongoDB EF Core provider over the current login's client, with one internal service provider per `VaultMongoClient`. |
 
 ## Types you use
 
@@ -31,7 +34,7 @@ package has one namespace named after it.
 | `VaultDataSource` | Core | The abstract base of every vault data source: a pool per login, retirement, one retry on a rejected login. `Provider`, `ConnectionString` (without a login). |
 | `VaultDbDataSource` | Core | The generic data source: `Factory`, `Hooks`, `GetConnectionString()` (with the current login; never log it). |
 | `DbDriverHooks` | Core | A record: `UsernameKey`, `PasswordKey`, `IsAuthenticationFailure`, `ClearPool`, `WithCredentials(...)`; `Default`; `IsSqlStateAuthenticationFailure`. |
-| `LoginRetirement` | Core | Drains, cleans up and revokes replaced logins; used by the data sources and the interceptor, usable by your own. |
+| `LoginRetirement` | Core | Drains, cleans up and revokes replaced logins; used by the data sources, the interceptor and `VaultMongoClient`, usable by your own. `new LoginRetirement(provider)` drains for `RetiredPoolDrainTime`; `new LoginRetirement(provider, drainTime)` for a time of its own. `Pending` counts the logins waiting. |
 | `DatabaseCredentials` | Core | A login: `Username`, `Password`, `Kind`, `LeaseId`, `Renewable`, `LeaseDuration`, `IssuedAt`, `RefreshAt`, `ExpiresAt`. `ToString()` leaves the password out. |
 | `VaultDatabaseOptions` | Core | The options below, plus `Validate()` listing every problem. |
 | `VaultRoleKind`, `VaultAuthMethod` | Core | `Static` or `Dynamic`; `Token`, `AppRole` or `Kubernetes`. |
@@ -41,6 +44,9 @@ package has one namespace named after it.
 | `VaultSqlClient` | SqlClient | `Hooks`, `IsAuthenticationFailure`, `LoginFailedError` (18456), `CreateDataSource`. |
 | `VaultMySqlDataSource`, `VaultMySqlConnector` | MySqlConnector | The data source (typed `OpenConnection`), and `Hooks`, `IsAuthenticationFailure`. |
 | `VaultOracle` | Oracle | `Hooks`, `IsAuthenticationFailure`, `InvalidLogonError` (1017), `CreateDataSource`. |
+| `VaultMongoClient` | MongoDB | One `MongoClient` per login: `Current` (a snapshot; read it per operation), `GetClientAsync()`, `GetDatabase(name)`, `ExecuteAsync(operation, cancellationToken)` (one retry on a rejected login), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `AuthenticationFailedCode` (18), `UnauthorizedCode` (13), `Dispose`/`DisposeAsync` (the async one revokes a dynamic lease). |
+| `VaultMongoClientOptions` | MongoDB | The MongoDB options below, plus `Validate()`. |
+| `VaultMongoDbContextOptionsBuilderExtensions` | MongoDB.EntityFrameworkCore | `UseVaultMongoDB`. |
 
 ## Options
 
@@ -68,6 +74,16 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | `RequestTimeout` | 10 seconds | Timeout of each vault call, for the `HttpClient` the provider creates. |
 | `DataSourceName` | `vault:{Mount}/{Role}` | The name given to Npgsql and MySqlConnector data sources (their logs and traces), and for Npgsql the key that matches rejected logins. `EffectiveDataSourceName` returns the one in use. |
 
+### MongoDB options
+
+`VaultMongoClientOptions`, passed to `VaultMongoClient.Create` or set through `AddVaultMongoClient`'s `configureClient`.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `AuthSource` | null | The database the vault's users live in. Null uses the connection string's `authSource`, else `admin` (`DefaultAuthSource`). |
+| `RetiredClientDrainTime` | 2 minutes | How long a replaced login's `MongoClient` is kept before it is disposed (and a dynamic lease revoked). Used instead of `RetiredPoolDrainTime`. |
+| `ConfigureSettings` | none | Further set-up of the `MongoClientSettings` (server API, TLS, logging, cluster events): runs once, on a copy, when the holder is created; every login's client is built from the result, and a credential set here is replaced. |
+
 ## Behaviour you can rely on
 
 - Concurrent callers share one vault call; a read never waits for the vault while the held login is before its expiry.
@@ -92,7 +108,7 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | 11 | Warning | `Revoking the lease of the retired database login … failed` |
 | 12 | Information | `Switched to the database login` |
 | 13, 14, 15 | Debug | lease revoked, renewal failed, token refused |
-| 16 | Information | `The password of the database login … changed; the pool of the old password is drained` |
+| 16 | Information | `The password of the database login … changed; the pool of the old password is drained` (for MongoDB: the old client) |
 | 17 | Warning | `Cleaning up the retired database login … failed` |
 
 ---

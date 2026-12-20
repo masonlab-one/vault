@@ -1,6 +1,6 @@
 # Choose a provider
 
-_Step 2 of 10 in the [reading order](../README.md#reading-order)._
+_Step 2 of 11 in the [reading order](../README.md#reading-order)._
 
 The core works with any ADO.NET driver through one generic path. Provider packages override parts of it with what
 their driver does better. This page shows both and how they fit.
@@ -45,6 +45,15 @@ cleared after the drain time.
 
 Each package's `Hooks` also plugs into the EF Core interceptor, so EF Core gets the same error codes and pool clearing.
 
+## MongoDB
+
+MongoDB has no ADO.NET driver, so it does not use the generic path. `MasonLab.Vault.Database.MongoDB` builds on the
+same core (the credential provider and `LoginRetirement`) with `VaultMongoClient`, which holds one `MongoClient` per
+login, because the MongoDB driver fixes a client's credential when the client is built. A rejected login is
+`MongoAuthenticationException`, server error `18`, or error `13` saying the command `requires authentication` (the
+user was dropped). `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` wires the MongoDB EF Core provider to it. See
+[Use MongoDB](mongodb.md).
+
 ```mermaid
 flowchart LR
     Core["MasonLab.Vault.Database: provider, VaultDataSource, VaultDbDataSource, DbDriverHooks"]
@@ -53,6 +62,8 @@ flowchart LR
     MySql["MySqlConnector: VaultMySqlDataSource"] --> Core
     Sql["SqlClient: Hooks preset"] --> Core
     Ora["Oracle: Hooks preset"] --> Core
+    Mongo["MongoDB: VaultMongoClient"] --> Core
+    MongoEf["MongoDB.EntityFrameworkCore: UseVaultMongoDB"] --> Mongo
 ```
 
 ## A driver without a package

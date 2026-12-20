@@ -7,6 +7,22 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
 
 ## [Unreleased]
 
+### Added
+
+- `MasonLab.Vault.Database.MongoDB`: `VaultMongoClient`, which holds one `MongoClient` per login from the vault's
+  `mongodb-database-plugin` (static and dynamic roles), since the MongoDB driver fixes a client's credential when it is
+  built. A new login builds a new client and the replaced one is disposed after `RetiredClientDrainTime` (default 2
+  minutes), its dynamic lease then revoked. `ExecuteAsync` retries an operation once on a rejected login
+  (`MongoAuthenticationException`, error `18`, or error `13` with `requires authentication`), and every client marks its
+  login rejected through the driver's connection and command failure events. `VaultMongoClientOptions` (auth source,
+  drain time, settings set-up) and `AddVaultMongoClient`, which registers the holder and, when the connection string
+  names a database, a transient `IMongoDatabase`.
+- `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore`: `UseVaultMongoDB` on `DbContextOptionsBuilder`, for the MongoDB
+  EF Core provider (MongoDB.EntityFrameworkCore 10.1 on .NET 10, 11.0 on .NET 11), with one EF Core internal service
+  provider per `VaultMongoClient` so a new client per rotation does not build a new one.
+- `MasonLab.Vault.Database`: a `LoginRetirement(provider, drainTime)` constructor, for a drain time other than
+  `RetiredPoolDrainTime`.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-_Step 10 of 10 in the [reading order](README.md#reading-order)._
+_Step 11 of 11 in the [reading order](README.md#reading-order)._
 
 Fixes for the errors people hit first, and answers to common questions.
 
@@ -46,6 +46,28 @@ The driver names the user name or password key differently. Set `UsernameKey` an
 Give each its own `VaultDatabaseCredentialProvider`, or share one provider: a provider serves one role, and any number
 of data sources and EF Core contexts can use it.
 
+### MongoDB: `ObjectDisposedException` from a `MongoClient`
+
+The code kept a client read from `VaultMongoClient.Current` (or an `IMongoDatabase` or EF Core context built on one)
+past a login change plus `RetiredClientDrainTime`, and the holder disposed it. Read `Current` (or resolve
+`IMongoDatabase`, or create the context) per operation or unit of work, and keep the drain time longer than your
+longest operation, cursor or session.
+
+### MongoDB: `Command … requires authentication` or `MongoAuthenticationException` reaches my code
+
+The operation ran on a snapshot client (not through `ExecuteAsync`) after the login was rotated or revoked. The holder
+has marked the login rejected; the next read of `Current` gets a fresh one. Run the operation through `ExecuteAsync` to
+have it retried. If it keeps happening through `ExecuteAsync`, check that `AuthSource` matches the `db` of the role's
+`creation_statements` (`admin` by default).
+
+### MongoDB EF Core: `ManyServiceProvidersCreatedWarning`, or `changed an option that must be constant`
+
+The first comes from `UseMongoDB(client, …)` with a new client per context; use `UseVaultMongoDB`, which shares one
+internal service provider per `VaultMongoClient`. The second means two contexts on the same `VaultMongoClient` set
+different values for an option EF Core keeps per internal service provider (`EnableSensitiveDataLogging`,
+`EnableDetailedErrors`): make them agree, or give one of them its own internal provider with
+`UseInternalServiceProvider`.
+
 ### Revocation warnings after a dynamic login is replaced
 
 Add `update` on `sys/leases/revoke` to the policy, or set `RevokeRetiredLeases = false` to let the vault drop old
@@ -57,7 +79,8 @@ logins at their max TTL.
 
 Yes. The test suite runs PostgreSQL 17 and MySQL 8.4 against both in dev mode. SQL Server 2022 runs against HashiCorp
 Vault, because OpenBao ships no SQL Server plugin. Oracle's plugin ships in neither image (it needs Oracle Instant
-Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated in process.
+Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated in process. MongoDB
+8 runs against HashiCorp Vault only: OpenBao ships no MongoDB plugin.
 
 ### Is there a SQLite package?
 

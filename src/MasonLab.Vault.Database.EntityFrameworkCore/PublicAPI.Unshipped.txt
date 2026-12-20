@@ -1,12 +1,1 @@
 #nullable enable
-MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor
-MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.Dispose() -> void
-MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.DisposeAsync() -> System.Threading.Tasks.ValueTask
-MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.Hooks.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
-MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.Provider.get -> MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!
-MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.VaultCredentialsInterceptor(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Database.Application.DbDriverHooks? hooks = null) -> void
-MasonLab.Vault.Database.EntityFrameworkCore.VaultDbContextOptionsBuilderExtensions
-override MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.ConnectionOpening(System.Data.Common.DbConnection! connection, Microsoft.EntityFrameworkCore.Diagnostics.ConnectionEventData! eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult result) -> Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult
-override MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.ConnectionOpeningAsync(System.Data.Common.DbConnection! connection, Microsoft.EntityFrameworkCore.Diagnostics.ConnectionEventData! eventData, Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult result, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult>
-static MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor.For(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Database.Application.DbDriverHooks? hooks = null) -> MasonLab.Vault.Database.EntityFrameworkCore.VaultCredentialsInterceptor!
-static MasonLab.Vault.Database.EntityFrameworkCore.VaultDbContextOptionsBuilderExtensions.UseVaultCredentials(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! builder, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Database.Application.DbDriverHooks? hooks = null) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!

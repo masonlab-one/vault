@@ -1,0 +1,28 @@
+#nullable enable
+const MasonLab.Vault.Database.MongoDB.VaultMongoClient.AuthenticationFailedCode = 18 -> int
+const MasonLab.Vault.Database.MongoDB.VaultMongoClient.UnauthorizedCode = 13 -> int
+const MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.DefaultAuthSource = "admin" -> string!
+MasonLab.Vault.Database.MongoDB.VaultMongoClient
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.Current.get -> MongoDB.Driver.IMongoClient!
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.Dispose() -> void
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.ExecuteAsync(System.Func<MongoDB.Driver.IMongoClient!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.ExecuteAsync<TResult>(System.Func<MongoDB.Driver.IMongoClient!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.GetClientAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<MongoDB.Driver.IMongoClient!>
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.GetDatabase(string! name, MongoDB.Driver.MongoDatabaseSettings? databaseSettings = null) -> MongoDB.Driver.IMongoDatabase!
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.Options.get -> MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions!
+MasonLab.Vault.Database.MongoDB.VaultMongoClient.Provider.get -> MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.AuthSource.get -> string?
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.AuthSource.set -> void
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.ConfigureSettings.get -> System.Action<MongoDB.Driver.MongoClientSettings!>?
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.ConfigureSettings.set -> void
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.RetiredClientDrainTime.get -> System.TimeSpan
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.RetiredClientDrainTime.set -> void
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.Validate() -> System.Collections.Generic.IReadOnlyList<string!>!
+MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions.VaultMongoClientOptions() -> void
+MasonLab.Vault.Database.MongoDB.VaultMongoServiceCollectionExtensions
+static MasonLab.Vault.Database.MongoDB.VaultMongoClient.Create(MongoDB.Driver.MongoClientSettings! settings, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions? options) -> MasonLab.Vault.Database.MongoDB.VaultMongoClient!
+static MasonLab.Vault.Database.MongoDB.VaultMongoClient.Create(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions? options) -> MasonLab.Vault.Database.MongoDB.VaultMongoClient!
+static MasonLab.Vault.Database.MongoDB.VaultMongoClient.IsAuthenticationFailure(System.Exception! exception) -> bool
+static MasonLab.Vault.Database.MongoDB.VaultMongoServiceCollectionExtensions.AddVaultMongoClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null, System.Action<MasonLab.Vault.Database.MongoDB.VaultMongoClientOptions!>? configureClient = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

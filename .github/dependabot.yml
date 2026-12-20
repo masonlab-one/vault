@@ -10,9 +10,9 @@ updates:
         patterns: ["*"]
     ignore:
       # The packages deliberately build on the oldest supported lines, pinned per target framework where the dependency
-      # ships one major per .NET release (Npgsql and EF Core 10 on .NET 10, 11 on .NET 11). A major bump would force newer
-      # packages on every consumer or break the per-framework pins: raise them by hand, when a .NET release comes or goes.
-      # Patch and minor updates still come through.
+      # ships one major per .NET release (Npgsql, EF Core and the MongoDB EF Core provider 10 on .NET 10, 11 on .NET 11).
+      # A major bump would force newer packages on every consumer or break the per-framework pins: raise them by hand,
+      # when a .NET release comes or goes. Patch and minor updates still come through.
       - dependency-name: "Npgsql"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
@@ -28,6 +28,10 @@ updates:
       - dependency-name: "Microsoft.Data.SqlClient"
         update-types: ["version-update:semver-major"]
       - dependency-name: "MySqlConnector"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "MongoDB.Driver"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "MongoDB.EntityFrameworkCore"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.Extensions.*"
         update-types: ["version-update:semver-major"]

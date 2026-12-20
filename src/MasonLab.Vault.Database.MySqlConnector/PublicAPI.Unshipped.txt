@@ -1,14 +1,1 @@
 #nullable enable
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlConnector
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSource
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSource.CreateConnection() -> MySqlConnector.MySqlConnection!
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSource.OpenConnection() -> MySqlConnector.MySqlConnection!
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSource.OpenConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<MySqlConnector.MySqlConnection!>
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSourceBuilderExtensions
-MasonLab.Vault.Database.MySqlConnector.VaultMySqlServiceCollectionExtensions
-static MasonLab.Vault.Database.MySqlConnector.VaultMySqlConnector.Hooks.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
-static MasonLab.Vault.Database.MySqlConnector.VaultMySqlConnector.IsAuthenticationFailure(System.Exception! exception) -> bool
-static MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSource.Create(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, System.Action<MySqlConnector.MySqlDataSourceBuilder!>? configure = null, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) -> MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSource!
-static MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSourceBuilderExtensions.UseVaultCredentials(this MySqlConnector.MySqlDataSourceBuilder! builder, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, System.TimeSpan? refreshInterval = null) -> MySqlConnector.MySqlDataSourceBuilder!
-static MasonLab.Vault.Database.MySqlConnector.VaultMySqlServiceCollectionExtensions.AddVaultMySqlDataSource(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null, System.Action<MySqlConnector.MySqlDataSourceBuilder!>? configureDataSource = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static readonly MasonLab.Vault.Database.MySqlConnector.VaultMySqlDataSourceBuilderExtensions.DefaultRefreshInterval -> System.TimeSpan

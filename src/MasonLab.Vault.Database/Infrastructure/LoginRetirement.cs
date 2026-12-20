@@ -12,6 +12,7 @@ namespace MasonLab.Vault.Database.Infrastructure;
 public sealed class LoginRetirement : IDisposable, IAsyncDisposable
 {
     private readonly VaultDatabaseCredentialProvider provider;
+    private readonly TimeSpan? drainTime;
     private readonly Lock gate = new();
     // A drain timer is held here: an unreferenced timer can be collected before it fires.
     private readonly Dictionary<Retiring, ITimer?> pending = [];
@@ -23,6 +24,20 @@ public sealed class LoginRetirement : IDisposable, IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(provider);
         this.provider = provider;
+    }
+
+    /// <summary>
+    /// Creates the retirement for logins read by <paramref name="provider"/>, with a drain time of its own instead of
+    /// <see cref="VaultDatabaseOptions.RetiredPoolDrainTime"/>: for clients whose operations can outlast a pool's drain,
+    /// such as a MongoDB client's cursors.
+    /// </summary>
+    /// <param name="provider">The provider of the logins; its clock times the drain.</param>
+    /// <param name="drainTime">How long a retired login's clean-up waits; zero or more.</param>
+    public LoginRetirement(VaultDatabaseCredentialProvider provider, TimeSpan drainTime)
+        : this(provider)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(drainTime, TimeSpan.Zero);
+        this.drainTime = drainTime;
     }
 
     /// <summary>The number of logins waiting for their drain time to end.</summary>
@@ -52,7 +67,7 @@ public sealed class LoginRetirement : IDisposable, IAsyncDisposable
         var revoke = login.LeaseId is not null && provider.Options.RevokeRetiredLeases
             && !string.Equals(login.Username, replacement.Username, StringComparison.Ordinal);
         var retiring = new Retiring(login, cleanup, revoke);
-        var drain = provider.Options.RetiredPoolDrainTime;
+        var drain = drainTime ?? provider.Options.RetiredPoolDrainTime;
         if (string.Equals(login.Username, replacement.Username, StringComparison.Ordinal))
         {
             Log.PasswordReplaced(provider.Logger, login.Username, drain);
@@ -157,8 +172,7 @@ public sealed class LoginRetirement : IDisposable, IAsyncDisposable
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                // A drain timer that fires after the provider was disposed, or a revoke the database refuses, must not
-                // end the process.
+                // Same rule as above: a drain timer that fires after the provider was disposed must not end the process.
                 Log.RevokeFailed(provider.Logger, retiring.Login.Username, exception.GetType().Name);
             }
         }

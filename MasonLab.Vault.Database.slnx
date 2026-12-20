@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/MasonLab.Vault.Database/MasonLab.Vault.Database.csproj" />
     <Project Path="src/MasonLab.Vault.Database.EntityFrameworkCore/MasonLab.Vault.Database.EntityFrameworkCore.csproj" />
+    <Project Path="src/MasonLab.Vault.Database.MongoDB/MasonLab.Vault.Database.MongoDB.csproj" />
+    <Project Path="src/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.csproj" />
     <Project Path="src/MasonLab.Vault.Database.MySqlConnector/MasonLab.Vault.Database.MySqlConnector.csproj" />
     <Project Path="src/MasonLab.Vault.Database.Npgsql/MasonLab.Vault.Database.Npgsql.csproj" />
     <Project Path="src/MasonLab.Vault.Database.Oracle/MasonLab.Vault.Database.Oracle.csproj" />
@@ -10,6 +12,8 @@
   <Folder Name="/tests/">
     <Project Path="tests/MasonLab.Vault.Database.Tests/MasonLab.Vault.Database.Tests.csproj" />
     <Project Path="tests/MasonLab.Vault.Database.EntityFrameworkCore.Tests/MasonLab.Vault.Database.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="tests/MasonLab.Vault.Database.MongoDB.Tests/MasonLab.Vault.Database.MongoDB.Tests.csproj" />
+    <Project Path="tests/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.Tests/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.Tests.csproj" />
     <Project Path="tests/MasonLab.Vault.Database.MySqlConnector.Tests/MasonLab.Vault.Database.MySqlConnector.Tests.csproj" />
     <Project Path="tests/MasonLab.Vault.Database.Npgsql.Tests/MasonLab.Vault.Database.Npgsql.Tests.csproj" />
     <Project Path="tests/MasonLab.Vault.Database.Oracle.Tests/MasonLab.Vault.Database.Oracle.Tests.csproj" />

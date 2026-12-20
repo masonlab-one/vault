@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Vault.Database.MongoDB.EntityFrameworkCore</PackageId>
+    <Description>EF Core integration for MasonLab.Vault.Database.MongoDB: UseVaultMongoDB points the MongoDB EF Core provider at the MongoClient of the current login from the HashiCorp Vault database secrets engine, read each time context options are built, and shares one EF Core internal service provider per VaultMongoClient so a rotation does not build a new one. Separate from the driver package so driver-only apps do not take EF Core.</Description>
+    <PackageTags>efcore;entityframeworkcore;mongodb;mongo;vault;hashicorp-vault;openbao;secrets;credentials;rotation;database-secrets-engine</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MongoDB.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Vault.Database.MongoDB/MasonLab.Vault.Database.MongoDB.csproj" />
+  </ItemGroup>
+</Project>
