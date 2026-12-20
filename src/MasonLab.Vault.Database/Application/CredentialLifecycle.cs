@@ -132,7 +132,8 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
     };
 
     private static bool IsVaultFailure(Exception exception) =>
-        exception is VaultCredentialException or HttpRequestException or OperationCanceledException or IOException;
+        exception is VaultCredentialException or HttpRequestException or OperationCanceledException or IOException
+            or ObjectDisposedException;
 
     private async Task<DatabaseCredentials> RefreshAsync(DatabaseCredentials? held)
     {

@@ -49,4 +49,36 @@ public sealed class LoginRetirementTests
         Assert.Equal(2, cleaned);
         Assert.Equal(0, h.Vault.Count("PUT /v1/sys/leases/revoke"));
     }
+
+    [Fact]
+    public async Task A_drain_timer_that_fires_after_the_provider_was_disposed_logs_instead_of_throwing()
+    {
+        var h = new Harness(o =>
+        {
+            o.RoleKind = VaultRoleKind.Dynamic;
+            o.RetiredPoolDrainTime = TimeSpan.FromSeconds(5);
+        });
+        h.Vault.On("GET " + Harness.DynamicPath, FakeVault.DynamicCreds("v-app-1", "pw-1", "database/creds/app/1", 300));
+        var old = await h.Provider.GetCredentialsAsync(Cancel);
+        h.Vault.On("GET " + Harness.DynamicPath, FakeVault.DynamicCreds("v-app-2", "pw-2", "database/creds/app/2", 300));
+        h.Provider.Invalidate();
+        var fresh = await h.Provider.GetCredentialsAsync(Cancel);
+        var retirement = new LoginRetirement(h.Provider);
+        var cleaned = 0;
+        retirement.Retire(old, fresh, () => { cleaned++; return ValueTask.CompletedTask; });
+
+        // The app disposed the provider (and its HTTP client) but not the retirement: the timer still fires.
+        h.Dispose();
+        h.Clock.Advance(TimeSpan.FromSeconds(6));
+
+        await Waits.ForAsync(() => retirement.Pending == 0);
+        Assert.Equal(1, cleaned);
+        await Waits.ForAsync(() =>
+        {
+            lock (h.Logs)
+            {
+                return h.Logs.Any(l => l.Message.Contains("v-app-1", StringComparison.Ordinal) && l.Message.Contains("ObjectDisposedException", StringComparison.Ordinal));
+            }
+        });
+    }
 }

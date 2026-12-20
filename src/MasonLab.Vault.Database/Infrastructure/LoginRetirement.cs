@@ -151,7 +151,16 @@ public sealed class LoginRetirement : IDisposable, IAsyncDisposable
 
         if (revoke)
         {
-            await provider.RevokeAsync(retiring.Login).ConfigureAwait(false);
+            try
+            {
+                await provider.RevokeAsync(retiring.Login).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is not OutOfMemoryException)
+            {
+                // A drain timer that fires after the provider was disposed, or a revoke the database refuses, must not
+                // end the process.
+                Log.RevokeFailed(provider.Logger, retiring.Login.Username, exception.GetType().Name);
+            }
         }
     }
 
