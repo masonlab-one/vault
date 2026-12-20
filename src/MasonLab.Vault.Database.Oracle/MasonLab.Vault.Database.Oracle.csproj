@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Vault.Database.Oracle</PackageId>
+    <Description>Oracle.ManagedDataAccess.Core provider for MasonLab.Vault.Database: rotating Oracle Database credentials from the HashiCorp Vault database secrets engine, a connection string and pool per login, OracleConnection.ClearPool for replaced logins, and one retry when Oracle rejects the login (ORA-01017). Works with the generic DbDataSource and the EF Core interceptor.</Description>
+    <PackageTags>oracle;odp.net;vault;openbao;hashicorp-vault;secrets;credentials;rotation;database-secrets-engine</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Oracle.ManagedDataAccess.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Vault.Database/MasonLab.Vault.Database.csproj" />
+  </ItemGroup>
+</Project>

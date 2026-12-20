@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Vault.Database.EntityFrameworkCore</PackageId>
+    <Description>EF Core integration for MasonLab.Vault.Database: a connection interceptor that writes the current login from the HashiCorp Vault or OpenBao database secrets engine into the connection before EF Core opens it, retries the open once when the database rejects the login, clears and revokes replaced logins, and works with any EF Core relational provider (SQL Server, PostgreSQL, MySQL, Oracle and more). Add it with UseVaultCredentials on DbContextOptionsBuilder.</Description>
+    <PackageTags>efcore;entityframeworkcore;vault;openbao;hashicorp-vault;secrets;credentials;rotation;database-secrets-engine;interceptor</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Vault.Database/MasonLab.Vault.Database.csproj" />
+  </ItemGroup>
+</Project>

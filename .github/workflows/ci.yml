@@ -1,0 +1,52 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    env:
+      # Integration tests start PostgreSQL 17, SQL Server 2022, MySQL 8.4 and Oracle 23ai Free beside a dev-mode vault in
+      # Docker; with CI=true a missing Docker or container fails them instead of skipping.
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package links point at the docs site
+        run: |
+          grep -q "<PackageProjectUrl>https://docs.masonlab.one/packages/vault-database/</PackageProjectUrl>" Directory.Build.props || { echo "::error::PackageProjectUrl in Directory.Build.props must be https://docs.masonlab.one/packages/vault-database/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/vault-database/" README.md || { echo "::error::README.md must link https://docs.masonlab.one/packages/vault-database/"; exit 1; }
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Pull database and vault images
+        run: |
+          for image in postgres:17 mcr.microsoft.com/mssql/server:2022-latest mysql:8.4 gvenzl/oracle-free:23-slim \
+                       openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
+            docker pull -q "$image" &
+          done
+          wait
+      - name: Build
+        run: dotnet build -c Release
+      # Every provider, unit and integration, on .NET 10 and 11. PostgreSQL and MySQL run OpenBao; SQL Server runs
+      # HashiCorp Vault (OpenBao has no SQL Server plugin); Oracle runs the simulated vault API (no vault image ships the
+      # Oracle plugin). Two test modules at a time keep the runner's memory in check.
+      - name: Test (unit, and integration against OpenBao)
+        run: dotnet test -c Release --no-build --max-parallel-test-modules 2
+      - name: Integration tests against HashiCorp Vault
+        env:
+          VAULT_IMAGE: hashicorp/vault:2.2.2
+        run: |
+          for project in MasonLab.Vault.Database.Tests MasonLab.Vault.Database.Npgsql.Tests MasonLab.Vault.Database.MySqlConnector.Tests; do
+            dotnet test --project "tests/$project" -c Release --no-build --filter-namespace "*.Integration"
+          done
+          dotnet test --project tests/MasonLab.Vault.Database.EntityFrameworkCore.Tests -c Release --no-build \
+            --filter-class "*.EfPostgresTests" --filter-class "*.EfMySqlTests"
+      - run: dotnet format --verify-no-changes
+      - run: dotnet pack -c Release -o artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/*nupkg
