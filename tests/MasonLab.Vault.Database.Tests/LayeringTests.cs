@@ -10,7 +10,7 @@ public sealed class LayeringTests
 {
     private const string Root = "MasonLab.Vault.Database";
 
-    private static readonly string[] Drivers = ["Npgsql", "Microsoft.Data.SqlClient", "MySqlConnector", "Oracle", "Microsoft.EntityFrameworkCore"];
+    private static readonly string[] Drivers = ["Npgsql", "Microsoft.Data.SqlClient", "MySqlConnector", "Oracle", "MongoDB", "Microsoft.EntityFrameworkCore"];
 
     private static readonly Dictionary<string, string[]> Forbidden = new(StringComparer.Ordinal)
     {

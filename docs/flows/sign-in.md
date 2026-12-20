@@ -1,6 +1,6 @@
 # Sign in to the vault
 
-_Step 5 of 10 in the [reading order](../README.md#reading-order)._
+_Step 6 of 11 in the [reading order](../README.md#reading-order)._
 
 How the package gets and keeps a vault token.
 
@@ -61,6 +61,6 @@ the next refresh issues a new login instead. See [Use a dynamic role](dynamic-ro
 ---
 
 <!-- nav -->
-- Previous: [Use EF Core](entity-framework-core.md)
+- Previous: [Use MongoDB](mongodb.md)
 - [Documentation home](../README.md)
 - Next: [Use a static role](static-role.md)

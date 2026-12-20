@@ -1,1 +1,8 @@
 #nullable enable
+const MasonLab.Vault.Database.SqlClient.VaultSqlClient.LoginFailedError = 18456 -> int
+MasonLab.Vault.Database.SqlClient.VaultSqlClient
+MasonLab.Vault.Database.SqlClient.VaultSqlClientServiceCollectionExtensions
+static MasonLab.Vault.Database.SqlClient.VaultSqlClient.CreateDataSource(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider) -> MasonLab.Vault.Database.Infrastructure.VaultDbDataSource!
+static MasonLab.Vault.Database.SqlClient.VaultSqlClient.Hooks.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
+static MasonLab.Vault.Database.SqlClient.VaultSqlClient.IsAuthenticationFailure(System.Exception! exception) -> bool
+static MasonLab.Vault.Database.SqlClient.VaultSqlClientServiceCollectionExtensions.AddVaultSqlClientDataSource(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

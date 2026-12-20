@@ -11,8 +11,8 @@
 
 Rotating database credentials for .NET, straight from the
 [HashiCorp Vault](https://developer.hashicorp.com/vault/docs/secrets/databases) or
-[OpenBao](https://openbao.org/docs/secrets/databases/) database secrets engine, for any ADO.NET driver and any EF Core
-relational provider.
+[OpenBao](https://openbao.org/docs/secrets/databases/) database secrets engine, for any ADO.NET driver, any EF Core
+relational provider, and MongoDB (the C# driver and its EF Core provider).
 
 The database secrets engine is the standard way to stop shipping a fixed database password: the vault rotates a static
 role's password on a schedule, or creates a short-lived login for every lease of a dynamic role. The app then has to
@@ -26,9 +26,9 @@ These packages keep up for you:
 - **Dynamic roles** (`GET {mount}/creds/{role}`): the lease is renewed before it expires; when the role's max TTL caps
   it, a new login is issued while the old one still works, a new pool is built for it, and the old pool is drained,
   cleared and its lease revoked.
-- **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, or any driver's
-  SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes the next read go to the vault, and the open
-  is retried once with the fresh login.
+- **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`, or
+  any driver's SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes the next read go to the vault,
+  and the open (or MongoDB operation) is retried once with the fresh login.
 - **Token, AppRole and Kubernetes** auth, tokens renewed before they expire.
 - Plain `HttpClient` and source-generated `System.Text.Json`: no Vault SDK dependency, Vault and OpenBao alike. Time
   comes from an injected `TimeProvider`; logs go to `ILogger` and never hold a password, token or secret ID.
@@ -45,6 +45,8 @@ A generic core works with any ADO.NET driver; provider packages override it with
 | [`MasonLab.Vault.Database.SqlClient`](https://www.nuget.org/packages/MasonLab.Vault.Database.SqlClient) | SQL Server with Microsoft.Data.SqlClient | Error `18456` as the rejected login, `SqlConnection.ClearPool` for replaced logins. |
 | [`MasonLab.Vault.Database.MySqlConnector`](https://www.nuget.org/packages/MasonLab.Vault.Database.MySqlConnector) | MySQL and MariaDB with MySqlConnector | MySqlConnector's password callback (no new pool when a static password rotates), a `MySqlDataSource` per dynamic login, error `1045`, `ClearPool`, `UseVaultCredentials` on `MySqlDataSourceBuilder`. |
 | [`MasonLab.Vault.Database.Oracle`](https://www.nuget.org/packages/MasonLab.Vault.Database.Oracle) | Oracle with Oracle.ManagedDataAccess.Core | `ORA-01017` as the rejected login, `OracleConnection.ClearPool` for replaced logins. |
+| [`MasonLab.Vault.Database.MongoDB`](https://www.nuget.org/packages/MasonLab.Vault.Database.MongoDB) | MongoDB with MongoDB.Driver | `VaultMongoClient`: one `MongoClient` per login (the driver has no password callback), a new client when the login changes, the old one disposed after a drain time, `ExecuteAsync` with one retry on a rejected login, `AddVaultMongoClient`. |
+| [`MasonLab.Vault.Database.MongoDB.EntityFrameworkCore`](https://www.nuget.org/packages/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore) | The MongoDB EF Core provider | `UseVaultMongoDB(...)`: the current login's client per context, one EF Core internal service provider per holder so rotations do not pile them up. |
 
 SQLite has no database logins, so there is nothing for the vault to issue: no package, and none needed. Any other
 driver (MySql.Data, Snowflake, ClickHouse, …) works with the core and `DbDriverHooks`.
@@ -54,10 +56,12 @@ driver (MySql.Data, Snowflake, ClickHouse, …) works with the core and `DbDrive
 ```bash
 dotnet add package MasonLab.Vault.Database.SqlClient            # or .Npgsql, .MySqlConnector, .Oracle
 dotnet add package MasonLab.Vault.Database.EntityFrameworkCore  # with EF Core
+dotnet add package MasonLab.Vault.Database.MongoDB              # MongoDB
+dotnet add package MasonLab.Vault.Database.MongoDB.EntityFrameworkCore  # MongoDB with EF Core
 ```
 
-Targets .NET 10 and 11 (works on any later version). The EF Core package follows EF Core's majors: EF Core 10 on .NET
-10, EF Core 11 on .NET 11.
+Targets .NET 10 and 11 (works on any later version). The EF Core packages follow EF Core's majors: EF Core 10 on .NET
+10, EF Core 11 on .NET 11 (for MongoDB, MongoDB.EntityFrameworkCore 10.1 and 11.0).
 
 ## Use
 
@@ -120,6 +124,29 @@ The same works with `UseNpgsql`, `UseOracle`, `UseMySQL` or any relational provi
 `Hooks` (`VaultNpgsql.Hooks`, `VaultOracle.Hooks`, `VaultMySqlConnector.Hooks`) or leave them out for the generic
 defaults. With Npgsql, `UseNpgsql(sp.GetRequiredService<VaultNpgsqlDataSource>())` works too.
 
+### With MongoDB
+
+```csharp
+using MasonLab.Vault.Database.MongoDB;
+
+builder.Services.AddVaultMongoClient(
+    "mongodb://mongo.internal:27017/orders", // no user name or password: they come from the vault
+    options => { /* VaultDatabaseOptions, as above */ });
+
+// Inject VaultMongoClient and read the client per operation: a client read from Current is a snapshot.
+public sealed class Orders(VaultMongoClient mongo)
+{
+    public Task<long> CountAsync(CancellationToken ct) =>
+        mongo.ExecuteAsync((client, token) => client.GetDatabase("orders").GetCollection<Order>("orders")
+            .CountDocumentsAsync(FilterDefinition<Order>.Empty, cancellationToken: token), ct);
+}
+```
+
+With EF Core, `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` adds `UseVaultMongoDB`:
+`AddDbContext<OrdersDb>((sp, o) => o.UseVaultMongoDB(sp.GetRequiredService<VaultMongoClient>(), "orders"))`. See
+[Use MongoDB](https://github.com/masonlab-one/vault/blob/main/docs/flows/mongodb.md) for why `IMongoClient` is not
+registered, the drain time, and the EF Core details.
+
 ### Any other ADO.NET driver
 
 ```csharp
@@ -158,6 +185,7 @@ Full guides, one page per flow with diagrams, the API reference and troubleshoot
 | SQL Server 2022 | SqlClient, EF Core (SQL Server provider) | HashiCorp Vault 2.2 (OpenBao ships no SQL Server plugin) |
 | MySQL 8.4 | MySqlConnector, EF Core (MySql.EntityFrameworkCore, .NET 10 only) | OpenBao 2.7 and HashiCorp Vault 2.2 |
 | Oracle Database 23ai Free | Oracle, EF Core (Oracle provider) | The vault HTTP API simulated in the test suite, against a real Oracle database: neither vault image ships the Oracle plugin, which needs Oracle Instant Client |
+| MongoDB 8 | MongoDB, MongoDB.EntityFrameworkCore | HashiCorp Vault 2.2 (OpenBao ships no MongoDB plugin) |
 
 All on .NET 10 and 11.
 

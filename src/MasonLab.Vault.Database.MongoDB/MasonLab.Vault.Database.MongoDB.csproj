@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Vault.Database.MongoDB</PackageId>
+    <Description>MongoDB provider for MasonLab.Vault.Database: rotating MongoDB credentials from the HashiCorp Vault database secrets engine (mongodb-database-plugin, static and dynamic roles). The MongoDB driver fixes a client's credential when it is built, so VaultMongoClient holds one MongoClient per login, builds a new one when the vault serves a new login or MongoDB rejects the current one, retries an operation once with a fresh login, and disposes a replaced client after a drain time. Registered with AddVaultMongoClient.</Description>
+    <PackageTags>mongodb;mongo;vault;hashicorp-vault;openbao;secrets;credentials;rotation;database-secrets-engine</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MongoDB.Driver" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Vault.Database/MasonLab.Vault.Database.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Vault.Database.MongoDB.Tests" />
+  </ItemGroup>
+</Project>

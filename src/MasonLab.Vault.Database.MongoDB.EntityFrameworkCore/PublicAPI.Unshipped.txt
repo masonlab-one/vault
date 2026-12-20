@@ -1,0 +1,4 @@
+#nullable enable
+MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.VaultMongoDbContextOptionsBuilderExtensions
+static MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.VaultMongoDbContextOptionsBuilderExtensions.UseVaultMongoDB(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder! builder, MasonLab.Vault.Database.MongoDB.VaultMongoClient! client, string! databaseName) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder!
+static MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.VaultMongoDbContextOptionsBuilderExtensions.UseVaultMongoDB<TContext>(this Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>! builder, MasonLab.Vault.Database.MongoDB.VaultMongoClient! client, string! databaseName) -> Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<TContext!>!

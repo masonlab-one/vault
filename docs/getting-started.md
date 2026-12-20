@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 10 in the [reading order](README.md#reading-order)._
+_Step 1 of 11 in the [reading order](README.md#reading-order)._
 
 Start here. This page takes one app from an empty vault to a connection that uses a vault login and keeps working when
 the vault rotates it. Each step links to the page that explains it in depth.
@@ -8,10 +8,10 @@ the vault rotates it. Each step links to the page that explains it in depth.
 ## Requirements
 
 - .NET 10 or .NET 11.
-- A database the vault can issue logins for: PostgreSQL, SQL Server, MySQL or MariaDB, Oracle, or any other with a
-  vault database plugin and an ADO.NET driver.
-- HashiCorp Vault or OpenBao with the database secrets engine, able to reach your database. OpenBao ships no SQL Server
-  or Oracle plugin; HashiCorp Vault ships SQL Server, and its Oracle plugin is a separate download.
+- A database the vault can issue logins for: PostgreSQL, SQL Server, MySQL or MariaDB, Oracle, MongoDB, or any other
+  with a vault database plugin and an ADO.NET driver.
+- HashiCorp Vault or OpenBao with the database secrets engine, able to reach your database. OpenBao ships no SQL Server,
+  Oracle or MongoDB plugin; HashiCorp Vault ships SQL Server and MongoDB, and its Oracle plugin is a separate download.
 - A way for the app to sign in to the vault: a token, an AppRole, or Kubernetes service account auth.
 
 ## The journey
@@ -35,6 +35,8 @@ flowchart LR
 | Oracle.ManagedDataAccess.Core | `MasonLab.Vault.Database.Oracle` |
 | Any other ADO.NET driver | `MasonLab.Vault.Database` |
 | EF Core, any relational provider | `MasonLab.Vault.Database.EntityFrameworkCore`, plus the driver's package for its hooks |
+| MongoDB.Driver (MongoDB) | `MasonLab.Vault.Database.MongoDB` (see [Use MongoDB](flows/mongodb.md)) |
+| MongoDB EF Core provider | `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` |
 
 SQLite has no logins, so it needs none of them. See [Choose a provider](flows/choose-a-provider.md) for what each
 package does on top of the generic path.

@@ -51,6 +51,24 @@ public sealed class LoginRetirementTests
     }
 
     [Fact]
+    public async Task A_drain_time_of_its_own_replaces_the_options_one()
+    {
+        using var h = new Harness(o => o.RetiredPoolDrainTime = TimeSpan.FromSeconds(5));
+        h.Vault.On("GET " + Harness.StaticPath, FakeVault.StaticCreds("app_user", "pw-1", 300));
+        var login = await h.Provider.GetCredentialsAsync(Cancel);
+        await using var retirement = new LoginRetirement(h.Provider, TimeSpan.FromMinutes(2));
+        var cleaned = 0;
+
+        retirement.Retire(login, login, () => { cleaned++; return ValueTask.CompletedTask; });
+        h.Clock.Advance(TimeSpan.FromSeconds(6));
+        Assert.Equal(0, cleaned);
+        h.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        await Waits.ForAsync(() => cleaned == 1);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LoginRetirement(h.Provider, TimeSpan.FromSeconds(-1)));
+    }
+
+    [Fact]
     public async Task A_drain_timer_that_fires_after_the_provider_was_disposed_logs_instead_of_throwing()
     {
         var h = new Harness(o =>

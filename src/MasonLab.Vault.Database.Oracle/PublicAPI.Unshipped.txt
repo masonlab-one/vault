@@ -1,8 +1,1 @@
 #nullable enable
-MasonLab.Vault.Database.Oracle.VaultOracle
-MasonLab.Vault.Database.Oracle.VaultOracleServiceCollectionExtensions
-const MasonLab.Vault.Database.Oracle.VaultOracle.InvalidLogonError = 1017 -> int
-static MasonLab.Vault.Database.Oracle.VaultOracle.CreateDataSource(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider) -> MasonLab.Vault.Database.Infrastructure.VaultDbDataSource!
-static MasonLab.Vault.Database.Oracle.VaultOracle.Hooks.get -> MasonLab.Vault.Database.Application.DbDriverHooks!
-static MasonLab.Vault.Database.Oracle.VaultOracle.IsAuthenticationFailure(System.Exception! exception) -> bool
-static MasonLab.Vault.Database.Oracle.VaultOracleServiceCollectionExtensions.AddVaultOracleDataSource(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

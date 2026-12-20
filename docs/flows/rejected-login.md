@@ -1,6 +1,6 @@
 # Recover from a rejected login
 
-_Step 8 of 10 in the [reading order](../README.md#reading-order)._
+_Step 9 of 11 in the [reading order](../README.md#reading-order)._
 
 What happens when the database refuses the login: the cached password was rotated by hand, a dynamic lease was revoked
 early, or the vault rotated before the cache noticed.
@@ -14,9 +14,10 @@ early, or the vault rotated before the cache noticed.
 | SqlClient | `SqlException` with number `18456` (login failed) |
 | MySqlConnector | `MySqlException` with error `1045` (`AccessDenied`) |
 | Oracle | `OracleException` with number `1017` (`ORA-01017`) |
+| MongoDB | `MongoAuthenticationException`, server error `18`, or error `13` with `requires authentication` (see [Use MongoDB](mongodb.md)) |
 | Your own | `DbDriverHooks.IsAuthenticationFailure` |
 
-## Two signals
+## The signals
 
 1. **Opening through a package data source** (`OpenConnection`, `OpenConnectionAsync`, or `DbDataSource` commands) or
    **through EF Core with the interceptor**: the package catches the exception, invalidates the login, reads a fresh one
@@ -25,6 +26,8 @@ early, or the vault rotated before the cache noticed.
    `UseVaultCredentials`, `CreateConnection().Open()`): the package listens to Npgsql's connection-open trace (activity
    source `Npgsql`, span `CONNECT …`) and invalidates the login when the span ends with status `28P01` on a data source
    it named. That open still fails; the next one reads a fresh login.
+3. **MongoDB**: `VaultMongoClient.ExecuteAsync` works like signal 1, and every client it builds listens to the driver's
+   connection and command failure events like signal 2. See [Use MongoDB](mongodb.md).
 
 ## Flow
 
