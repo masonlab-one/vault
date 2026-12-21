@@ -1,6 +1,6 @@
 # Use Redis
 
-_Step 7 of 14 in the [reading order](../README.md#reading-order)._
+_Step 7 of 15 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.Redis` gives StackExchange.Redis rotating Redis ACL logins from the vault's `redis-database-plugin`, for
 static and dynamic roles. HashiCorp Vault and OpenBao both ship the plugin.
@@ -204,4 +204,4 @@ SETINFO`, `INFO`, `CLUSTER NODES`, `CONFIG GET`), which the rules above allow. I
 <!-- nav -->
 - Previous: [Use RabbitMQ](rabbitmq.md)
 - [Documentation home](../README.md)
-- Next: [Sign in to the vault](sign-in.md)
+- Next: [Use Python and SQLAlchemy](python-sqlalchemy.md)

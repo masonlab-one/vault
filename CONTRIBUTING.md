@@ -47,7 +47,35 @@ OpenBao, set `VAULT_IMAGE=hashicorp/vault:<version>`.
 
 The build treats warnings as errors, and `dotnet format --verify-no-changes` must be clean.
 
+## Python
+
+The PyPI package `masonlab-vault-sqlalchemy` lives in `python/`. The same rules apply, in Python terms:
+
+1. **Small and dependency-light.** It depends on SQLAlchemy and httpx only; drivers are the app's choice. Open an issue
+   before adding a dependency.
+2. **One public class per module**, re-exported from `masonlab_vault_sqlalchemy/__init__.py`; private helpers live in
+   `_`-prefixed modules. Everything is typed (`py.typed`), and `mypy --strict` must pass.
+3. **Sync and asyncio together.** A behaviour change goes into the shared, I/O-free login state and refresh steps
+   (`_lifecycle.py`), so `VaultDatabaseCredentialProvider` and `AsyncVaultDatabaseCredentialProvider` stay alike, with
+   a test for each.
+4. **Tests.** Unit tests use the in-process fake vault and `FakeClock` in `tests/fakes.py`; integration tests start
+   PostgreSQL 17, MySQL 8.4, OpenBao 2.7.4 and HashiCorp Vault 2.2.2 with the `docker` command and run every scenario
+   for psycopg, asyncpg, PyMySQL and aiomysql against both vaults.
+5. **Changelog.** Add a line under `[Unreleased]` in `python/CHANGELOG.md`.
+
+You need [uv](https://docs.astral.sh/uv/) and Docker:
+
+```sh
+cd python
+uv sync
+uv run ruff format --check && uv run ruff check && uv run mypy
+uv run pytest
+```
+
+Without Docker the integration tests are skipped locally; with `CI=true` they fail instead. CI also runs the suite on
+Python 3.11 with the lowest allowed SQLAlchemy and httpx (`uv pip install --resolution lowest-direct`).
+
 ## Releasing (maintainers)
 
 The full release flow, with the checks each step runs, is in
-[RELEASING.md](https://github.com/masonlab-one/vault/blob/main/RELEASING.md).
+[RELEASING.md](https://github.com/masonlab-one/vault/blob/main/RELEASING.md), with a section for the PyPI package.

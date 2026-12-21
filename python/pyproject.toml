@@ -1,0 +1,94 @@
+[project]
+name = "masonlab-vault-sqlalchemy"
+version = "0.1.0"
+description = "Database logins from HashiCorp Vault or OpenBao for SQLAlchemy engines, sync and asyncio, that keep working when the vault rotates or replaces them."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+authors = [{ name = "MasonLab" }]
+keywords = ["vault", "openbao", "sqlalchemy", "database", "credentials", "rotation", "postgresql", "mysql", "asyncio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
+dependencies = [
+    "sqlalchemy>=2.0.30",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+asyncio = ["sqlalchemy[asyncio]>=2.0.30"]
+
+[project.urls]
+Documentation = "https://docs.masonlab.one/packages/vault/"
+Repository = "https://github.com/masonlab-one/vault"
+Changelog = "https://github.com/masonlab-one/vault/blob/main/python/CHANGELOG.md"
+Issues = "https://github.com/masonlab-one/vault/issues"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "greenlet>=3.1",
+    "psycopg[binary]>=3.2",
+    "asyncpg>=0.30",
+    "pymysql>=1.1",
+    "aiomysql>=0.2",
+    "cryptography>=43",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/masonlab_vault_sqlalchemy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PL", "PT", "N", "S", "ANN", "D", "C4", "PIE", "RET", "TID", "ASYNC", "BLE"]
+ignore = [
+    "D105", "D107", "D203", "D213",
+    "PLR0911", "PLR0912", "PLR0913", "PLR0917", "PLR2004",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311", "S603", "S607", "D", "ANN", "PLR2004", "PLC0415", "SIM117"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["aiomysql.*", "pymysql.*", "asyncpg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+markers = ["integration: needs Docker; fails instead of skipping when CI=true"]
+filterwarnings = ["error"]

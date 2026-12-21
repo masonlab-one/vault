@@ -2,7 +2,8 @@
 
 How the packages work, from first install to every flow inside them. New here? Go to
 [Getting started](getting-started.md). The project [README](https://github.com/masonlab-one/vault#readme) has
-the short pitch and quick reference.
+the short pitch and quick reference. Using Python? The PyPI package `masonlab-vault-sqlalchemy` follows the same
+flows: start at [Use Python and SQLAlchemy](flows/python-sqlalchemy.md).
 
 ## Reading order
 
@@ -18,13 +19,14 @@ to its flow page; every page ends with links to the previous and next page in th
 | 5 | [Use MongoDB](flows/mongodb.md) | `VaultMongoClient`: a `MongoClient` per login, retry on a rejected login, and the MongoDB EF Core provider. |
 | 6 | [Use RabbitMQ](flows/rabbitmq.md) | `VaultRabbitMQConnection`: a connection per vault user from the RabbitMQ secrets engine, drained and revoked, and the credentials provider for any `ConnectionFactory`. |
 | 7 | [Use Redis](flows/redis.md) | `VaultRedisConnection`: one StackExchange.Redis multiplexer for life, the login rewritten and re-authenticated in place, and a login Redis rejects read again. |
-| 8 | [Sign in to the vault](flows/sign-in.md) | Token, AppRole and Kubernetes auth, and how the vault token is renewed. |
-| 9 | [Use a static role](flows/static-role.md) | Reading a static role's password and following its rotations. |
-| 10 | [Use a dynamic role](flows/dynamic-role.md) | Leases: renew, re-issue near the max TTL, one pool per login, drain, clear and revoke. |
-| 11 | [Use a key-value secret](flows/key-value-secret.md) | A fixed login kept in a KV v2 secret, for a vault that cannot reach the database. |
-| 12 | [Recover from a rejected login](flows/rejected-login.md) | What happens when the database refuses the login, driver by driver. |
-| 13 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
-| 14 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
+| 8 | [Use Python and SQLAlchemy](flows/python-sqlalchemy.md) | `masonlab-vault-sqlalchemy`: the same logins for SQLAlchemy engines, sync and asyncio. |
+| 9 | [Sign in to the vault](flows/sign-in.md) | Token, AppRole and Kubernetes auth, and how the vault token is renewed. |
+| 10 | [Use a static role](flows/static-role.md) | Reading a static role's password and following its rotations. |
+| 11 | [Use a dynamic role](flows/dynamic-role.md) | Leases: renew, re-issue near the max TTL, one pool per login, drain, clear and revoke. |
+| 12 | [Use a key-value secret](flows/key-value-secret.md) | A fixed login kept in a KV v2 secret, for a vault that cannot reach the database. |
+| 13 | [Recover from a rejected login](flows/rejected-login.md) | What happens when the database refuses the login, driver by driver. |
+| 14 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
+| 15 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
 
 ## Terms
 

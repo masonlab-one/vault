@@ -1,0 +1,72 @@
+name: release-pypi
+# Publishes masonlab-vault-sqlalchemy to PyPI when a tag py-v<version> (py-v0.1.0, py-v1.2.0rc1) is pushed on main.
+# The .NET release workflow listens to v* tags, which never match py-v*, so the two never trigger each other.
+# Uses PyPI Trusted Publishing: no API token is stored; PyPI trades the job's GitHub OIDC token for a short-lived one.
+on:
+  push:
+    tags: ['py-v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag must be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Tag must match the version in pyproject.toml
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in python/pyproject.toml"
+            exit 1
+          fi
+      - name: Changelog must have the version
+        run: grep -qE "^## \[${GITHUB_REF_NAME#py-v}\]" CHANGELOG.md || { echo "::error::python/CHANGELOG.md has no section for ${GITHUB_REF_NAME#py-v}"; exit 1; }
+
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v8.1.0
+      - name: Test
+        run: |
+          uv sync --locked --python 3.14
+          uv run ruff format --check
+          uv run ruff check
+          uv run mypy
+          uv run pytest
+      - name: Build
+        run: uv build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: python/dist/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/masonlab-vault-sqlalchemy/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+      - name: Publish to PyPI (trusted publishing)
+        uses: pypa/gh-action-pypi-publish@release/v1

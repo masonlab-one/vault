@@ -1,6 +1,6 @@
 # Recover from a rejected login
 
-_Step 12 of 14 in the [reading order](../README.md#reading-order)._
+_Step 13 of 15 in the [reading order](../README.md#reading-order)._
 
 What happens when the database refuses the login: the cached password was rotated by hand, a dynamic lease was revoked
 early, or the vault rotated before the cache noticed.

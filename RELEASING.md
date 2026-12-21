@@ -43,3 +43,59 @@ sequenceDiagram
 - A version on nuget.org cannot be deleted, only unlisted. Use a new version to fix a bad release.
 - All packages share one version and are published together, so a provider package never runs on a core it was not
   tested with.
+
+## Python (PyPI)
+
+`masonlab-vault-sqlalchemy` in `python/` has its own version and is released on its own, from tags `py-v<version>`
+(`py-v0.1.0`). The .NET workflow listens to `v*` tags only, so a Python tag never publishes the NuGet packages, and a
+.NET tag never publishes to PyPI. Publishing uses PyPI trusted publishing: no API token is stored anywhere.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Maintainer
+    participant GH as GitHub
+    participant RW as release-pypi workflow
+    participant PyPI as pypi.org
+
+    M->>GH: Create release with tag py-vX.Y.Z on main
+    GH->>RW: push tag py-v*
+    RW->>RW: verify: tag on main, tag equals the version in python/pyproject.toml, CHANGELOG has it
+    RW->>RW: build: lint, type check, unit and integration tests, uv build
+    RW-->>M: Waits for "pypi" environment approval
+    M->>RW: Approve
+    RW->>PyPI: pypa/gh-action-pypi-publish trades the GitHub OIDC token for a short-lived token, uploads
+```
+
+### Before tagging a Python release
+
+1. Set `version` in `python/pyproject.toml` (PEP 440, such as `0.1.0` or `0.2.0rc1`).
+2. In `python/CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and add a fresh `[Unreleased]`.
+3. Run `uv lock` in `python/` if dependencies changed, and merge that change to `main`.
+4. Create a GitHub release with the tag `py-vX.Y.Z` on `main` (mark a release candidate as a pre-release).
+
+### First release: register the pending publisher
+
+PyPI only accepts a trusted publisher for a project that exists, or a pending one for a project not yet created. Before
+the first `py-v*` tag, once:
+
+1. Sign in to <https://pypi.org> with the account that will own the project (two-factor authentication on).
+2. Open **Your account** > **Publishing** (<https://pypi.org/manage/account/publishing/>).
+3. Under **Add a new pending publisher**, choose the **GitHub** tab and fill in:
+   - **PyPI Project Name:** `masonlab-vault-sqlalchemy`
+   - **Owner:** `masonlab-one`
+   - **Repository name:** `vault`
+   - **Workflow name:** `release-pypi.yml`
+   - **Environment name:** `pypi`
+4. Select **Add**. The first successful run of `release-pypi.yml` creates the project and turns the pending publisher
+   into a normal one. A pending publisher does not reserve the name: release soon after adding it.
+5. In GitHub, **Settings** > **Environments** > **New environment** `pypi`: add the maintainers as required reviewers
+   and, under deployment branches and tags, allow only tags matching `py-v*`.
+6. Add the `python` check to the required status checks of the `main` ruleset, beside `dotnet`.
+
+### Python guards
+
+- The `verify` job refuses a tag that is not on `main`, or whose version differs from `python/pyproject.toml`.
+- The `pypi` environment needs a maintainer's approval before anything is uploaded.
+- A file on PyPI can never be replaced, even after a release is deleted. Fix a bad release with a new version (or yank
+  it on PyPI).

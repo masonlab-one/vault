@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to `masonlab-vault-sqlalchemy` are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). The Python package has its own version and release tags
+(`py-v*`), separate from the .NET packages.
+
+## [Unreleased]
+
+The first release, planned as 0.1.0.
+
+### Added
+
+- `VaultDatabaseCredentialProvider` (thread-safe) and `AsyncVaultDatabaseCredentialProvider` (asyncio): database logins
+  from the HashiCorp Vault or OpenBao database secrets engine, static (`{mount}/static-creds/{role}`) and dynamic
+  (`{mount}/creds/{role}`) roles, with the .NET packages' behaviour and defaults: one shared vault call for concurrent
+  readers, background refresh at 2/3 of a lease or token TTL, a held login kept while a refresh fails, lease renewal
+  and a new user when the role's max TTL caps it, and the replaced lease revoked after `retired_pool_drain_time`.
+- `use_vault_credentials(engine, provider)` for `create_engine` and `create_async_engine`: the login is passed to the
+  driver at every new connection (`do_connect`), a rejected login is read again and the connect retried once, and a
+  pooled connection of a replaced dynamic user is recycled at checkout.
+- `is_authentication_failure`: PostgreSQL `28P01`/`28000` (asyncpg, psycopg, psycopg2, pg8000), MySQL `1045`
+  (PyMySQL, mysqlclient, aiomysql, asyncmy), SQL Server `18456`, Oracle `ORA-01017`.
+- `TokenAuth` (token or token file, renewed when renewable), `AppRoleAuth` and `KubernetesAuth`; vault namespaces.
+- `keep_login_fresh`: renew leases at their refresh time without database traffic.
+- `Clock` and `SystemClock`, for tests that control time.
+
+[Unreleased]: https://github.com/masonlab-one/vault/commits/main/python

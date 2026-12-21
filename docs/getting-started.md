@@ -1,13 +1,13 @@
 # Getting started
 
-_Step 1 of 14 in the [reading order](README.md#reading-order)._
+_Step 1 of 15 in the [reading order](README.md#reading-order)._
 
 Start here. This page takes one app from an empty vault to a connection that uses a vault login and keeps working when
 the vault rotates it. Each step links to the page that explains it in depth.
 
 ## Requirements
 
-- .NET 10 or .NET 11.
+- .NET 10 or .NET 11, or Python 3.11 or later with SQLAlchemy 2 for `masonlab-vault-sqlalchemy`.
 - A database the vault can issue logins for: PostgreSQL, SQL Server, MySQL or MariaDB, Oracle, MongoDB, or any other
   with a vault database plugin and an ADO.NET driver.
 - HashiCorp Vault or OpenBao with the database secrets engine, able to reach your database. OpenBao ships no SQL Server,
@@ -43,6 +43,7 @@ flowchart LR
 | MongoDB EF Core provider | `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` |
 | RabbitMQ.Client (RabbitMQ secrets engine) | `MasonLab.Vault.RabbitMQ` (see [Use RabbitMQ](flows/rabbitmq.md)) |
 | StackExchange.Redis (Redis) | `MasonLab.Vault.Redis` (see [Use Redis](flows/redis.md)) |
+| Python, SQLAlchemy 2 (sync or asyncio) | `masonlab-vault-sqlalchemy` on PyPI (see [Use Python and SQLAlchemy](flows/python-sqlalchemy.md)) |
 
 SQLite has no logins, so it needs none of them. See [Choose a provider](flows/choose-a-provider.md) for what each
 package does on top of the generic path.

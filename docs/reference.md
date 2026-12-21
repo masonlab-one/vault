@@ -1,11 +1,15 @@
 # API reference
 
-_Step 13 of 14 in the [reading order](README.md#reading-order)._
+_Step 14 of 15 in the [reading order](README.md#reading-order)._
 
 Every public type in the packages, the options they read, and the behaviour you can rely on. The core's namespaces
 follow its layers: `MasonLab.Vault.Database.Domain` (values), `MasonLab.Vault.Database.Application` (options and driver
 hooks) and `MasonLab.Vault.Database.Infrastructure` (vault, data sources and dependency injection). Each provider
 package has one namespace named after it.
+
+This page covers the .NET packages. The Python package's public API (providers, options, auth classes and
+`use_vault_credentials`) is listed in [Use Python and SQLAlchemy](flows/python-sqlalchemy.md) and its
+[README](https://github.com/masonlab-one/vault/blob/main/python/README.md).
 
 ## Calls you make
 
