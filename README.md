@@ -228,6 +228,14 @@ await using var dataSource = VaultDbDataSource.Create(SomeClientFactory.Instance
     });
 ```
 
+## Python
+
+[`masonlab-vault-sqlalchemy`](https://pypi.org/project/masonlab-vault-sqlalchemy/) brings the same behaviour to
+SQLAlchemy 2 engines, synchronous and asyncio (`pip install masonlab-vault-sqlalchemy`). It lives in
+[python/](https://github.com/masonlab-one/vault/tree/main/python) and has its own version and changelog; see
+[its README](https://github.com/masonlab-one/vault/blob/main/python/README.md) and
+[Use Python and SQLAlchemy](https://github.com/masonlab-one/vault/blob/main/docs/flows/python-sqlalchemy.md).
+
 ## How the login stays fresh
 
 | Role | Read | Refreshed | When the database rejects the login |

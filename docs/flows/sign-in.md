@@ -1,6 +1,6 @@
 # Sign in to the vault
 
-_Step 8 of 14 in the [reading order](../README.md#reading-order)._
+_Step 9 of 15 in the [reading order](../README.md#reading-order)._
 
 How the package gets and keeps a vault token.
 
@@ -61,6 +61,6 @@ the next refresh issues a new login instead. See [Use a dynamic role](dynamic-ro
 ---
 
 <!-- nav -->
-- Previous: [Use Redis](redis.md)
+- Previous: [Use Python and SQLAlchemy](python-sqlalchemy.md)
 - [Documentation home](../README.md)
 - Next: [Use a static role](static-role.md)

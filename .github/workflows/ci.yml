@@ -51,3 +51,56 @@ jobs:
         with:
           name: packages
           path: artifacts/*nupkg
+  python:
+    runs-on: ubuntu-latest
+    env:
+      # Integration tests start PostgreSQL 17 and MySQL 8.4 beside dev-mode OpenBao and HashiCorp Vault in Docker; with
+      # CI=true a missing Docker fails them instead of skipping.
+      CI: true
+      UV_PYTHON_DOWNLOADS: automatic
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - name: Licence files match the repository's
+        run: cmp ../LICENSE-MIT LICENSE-MIT && cmp ../LICENSE-APACHE LICENSE-APACHE
+      - name: Package links point at the docs site
+        run: |
+          grep -qF 'Documentation = "https://docs.masonlab.one/packages/vault/"' pyproject.toml || { echo "::error::pyproject.toml must link https://docs.masonlab.one/packages/vault/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/vault/" README.md || { echo "::error::python/README.md must link https://docs.masonlab.one/packages/vault/"; exit 1; }
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: python/uv.lock
+      - name: Pull database and vault images
+        run: |
+          for image in postgres:17 mysql:8.4 openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
+            docker pull -q "$image" &
+          done
+          wait
+      - name: Install (locked)
+        run: uv sync --locked --python 3.14
+      - name: Format
+        run: uv run ruff format --check
+      - name: Lint
+        run: uv run ruff check
+      - name: Type check (mypy strict)
+        run: uv run mypy
+      # Unit tests with a fake vault, and integration tests against OpenBao 2.7.4 and HashiCorp Vault 2.2.2 with
+      # psycopg, asyncpg, PyMySQL and aiomysql, on the newest Python with the locked (newest) dependencies...
+      - name: Test (Python 3.14, locked dependencies)
+        run: uv run pytest
+      # ...and on the oldest supported Python with the oldest allowed SQLAlchemy and httpx.
+      - name: Test (Python 3.11, lowest direct dependencies)
+        run: |
+          uv venv --python 3.11 ../.venv-lowest
+          VIRTUAL_ENV=../.venv-lowest uv pip install --resolution lowest-direct -e . --group dev
+          ../.venv-lowest/bin/python -c "import sqlalchemy, httpx; print('sqlalchemy', sqlalchemy.__version__, 'httpx', httpx.__version__)"
+          ../.venv-lowest/bin/python -m pytest -p no:cacheprovider
+      - name: Build
+        run: uv build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: python/dist/*

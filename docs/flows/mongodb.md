@@ -1,6 +1,6 @@
 # Use MongoDB
 
-_Step 5 of 14 in the [reading order](../README.md#reading-order)._
+_Step 5 of 15 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.Database.MongoDB` gives the MongoDB C# driver rotating logins from HashiCorp Vault's
 `mongodb-database-plugin`, for static and dynamic roles. `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` adds the

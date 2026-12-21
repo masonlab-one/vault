@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-_Step 14 of 14 in the [reading order](README.md#reading-order)._
+_Step 15 of 15 in the [reading order](README.md#reading-order)._
 
 Fixes for the errors people hit first, and answers to common questions.
 
