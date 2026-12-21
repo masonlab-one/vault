@@ -172,8 +172,9 @@ public sealed class VaultRedisConnection : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
-    /// Runs <paramref name="operation"/> on the multiplexer and, when it fails because Redis rejected the login and a
-    /// fresh login was read from the vault, runs it once more. The operation may run twice: keep it to steps that are
+    /// Runs <paramref name="operation"/> on the multiplexer and, when it fails because Redis rejected the login, or
+    /// with a connection failure (Redis closes a deleted user's connections), and a check confirms the login was rejected
+    /// and a fresh one was read from the vault, runs it once more. The operation may run twice: keep it to steps that are
     /// safe to repeat.
     /// </summary>
     /// <param name="operation">The operation, given the multiplexer and the cancellation token.</param>
@@ -192,8 +193,9 @@ public sealed class VaultRedisConnection : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
-    /// Runs <paramref name="operation"/> on the multiplexer and, when it fails because Redis rejected the login and a
-    /// fresh login was read from the vault, runs it once more. The operation may run twice: keep it to steps that are
+    /// Runs <paramref name="operation"/> on the multiplexer and, when it fails because Redis rejected the login, or
+    /// with a connection failure (Redis closes a deleted user's connections), and a check confirms the login was rejected
+    /// and a fresh one was read from the vault, runs it once more. The operation may run twice: keep it to steps that are
     /// safe to repeat.
     /// </summary>
     /// <typeparam name="TResult">The operation's result.</typeparam>
@@ -209,8 +211,10 @@ public sealed class VaultRedisConnection : IDisposable, IAsyncDisposable
         {
             return await operation(connection, cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception exception) when (used is not null && IsAuthenticationFailure(exception))
+        catch (Exception exception) when (used is not null && (IsAuthenticationFailure(exception) || exception is RedisConnectionException))
         {
+            // A revoked user's connections are closed by Redis, so a command already on its way fails with a closed
+            // socket, not with an authentication error. Either way the probe decides whether the login was rejected.
             if (!await RecoveredAsync(used, cancellationToken).ConfigureAwait(false))
             {
                 throw;
