@@ -35,6 +35,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "RabbitMQ.Client"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "StackExchange.Redis"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.Caching.StackExchangeRedis"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.Extensions.*"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions

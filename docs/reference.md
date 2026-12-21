@@ -1,6 +1,6 @@
 # API reference
 
-_Step 12 of 13 in the [reading order](README.md#reading-order)._
+_Step 13 of 14 in the [reading order](README.md#reading-order)._
 
 Every public type in the packages, the options they read, and the behaviour you can rely on. The core's namespaces
 follow its layers: `MasonLab.Vault.Database.Domain` (values), `MasonLab.Vault.Database.Application` (options and driver
@@ -28,6 +28,8 @@ package has one namespace named after it.
 | `AddVaultRabbitMQ(connectionString, [configureOptions], [configureConnection])` | RabbitMQ | Registers `VaultRabbitMQConnection` over its own provider, from the `VaultDatabaseOptions` named `VaultRabbitMQ`. Not `IConnection`. See [Use RabbitMQ](flows/rabbitmq.md). |
 | `VaultRabbitMQConnection.Create(connectionString, provider, options, logger)`, `VaultRabbitMQConnection.Create(factory, provider, options, logger)` | RabbitMQ | The holder without dependency injection; `options` and `logger` may be null. |
 | `new VaultRabbitMQCredentialsProvider(provider, [keepLoginFresh], [logger])`, then `factory.CredentialsProvider = …` and `Watch(connection)` | RabbitMQ | The vault's user at every handshake of any `ConnectionFactory`, automatic recovery included. |
+| `AddVaultRedis(configuration, [configureOptions], [configureConnection])` | Redis | Registers `VaultRedisConnection` over a provider of its own (named options `VaultRedis`) and the `IConnectionMultiplexer` it holds. See [Use Redis](flows/redis.md). |
+| `VaultRedisConnection.Create(configuration, provider, options, logger)` | Redis | The holder without dependency injection, from a configuration string or `ConfigurationOptions`; `options` and `logger` may be null. |
 
 ## Types you use
 
@@ -55,6 +57,8 @@ package has one namespace named after it.
 | `VaultRabbitMQConnectionOptions` | RabbitMQ | The RabbitMQ options below, plus `Validate()`. |
 | `VaultRabbitMQCredentialsProvider` | RabbitMQ | RabbitMQ.Client's `ICredentialsProvider` over the vault: `GetCredentialsAsync()` (the current user, `ValidUntil` set to the time left on its lease), `Watch(connection)`, `Provider`, `Name`. Renews the lease in the background unless `keepLoginFresh` is false. |
 | `VaultRabbitMQServiceCollectionExtensions` | RabbitMQ | `AddVaultRabbitMQ(connectionString, configureOptions, configureConnection)`. |
+| `VaultRedisConnection` | Redis | One StackExchange.Redis multiplexer for life: `GetMultiplexerAsync()`, `GetMultiplexer()` (blocking), `ExecuteAsync(operation, cancellationToken)` (one retry after a rejected login was replaced), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `OptionsName` (`VaultRedis`), `Dispose`/`DisposeAsync` (the async one revokes a dynamic lease). |
+| `VaultRedisConnectionOptions` | Redis | The Redis options below, plus `Validate()`. |
 
 ## Options
 
@@ -108,6 +112,18 @@ to `rabbitmq` and `RoleKind` to `Dynamic` (the engine has no static roles; a sta
 | `ConfigureFactory` | none | Further set-up of the `ConnectionFactory` (TLS, heartbeats, recovery, client name): runs once, when the holder is created. Its user name, password and credentials provider are replaced. |
 | `ConnectionOpened` | none | Runs on every connection the holder opens, before it is handed out and before the old one drains: declare topology and start consumers here. |
 
+### Redis options
+
+`VaultRedisConnectionOptions`, passed to `VaultRedisConnection.Create` or set through `AddVaultRedis`'s
+`configureConnection`. The vault options are the `VaultDatabaseOptions` instance named `VaultRedis`.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `RetiredLoginDrainTime` | 30 seconds | Dynamic roles: how long a replaced user's lease is kept after the open connections were signed in as the new user, before it is revoked. Used instead of `RetiredPoolDrainTime`. |
+| `KeepLoginFresh` | true | Read the login again at each refresh time in the background: leases renewed, new users signed in, rotated passwords in place before a reconnect needs them. |
+| `RejectedLoginCheckDelay` | 2 seconds | How long the multiplexer must stay disconnected after a failure before its login is checked with a second, short-lived multiplexer. |
+| `ConfigureOptions` | none | Further set-up of the holder's copy of the StackExchange.Redis `ConfigurationOptions`; a user name or password set here is replaced. |
+
 ## Behaviour you can rely on
 
 - Concurrent callers share one vault call; a read never waits for the vault while the held login is before its expiry.
@@ -146,6 +162,20 @@ to `rabbitmq` and `RoleKind` to `Dynamic` (the engine has no static roles; a sta
 
 The core's events above use the word "database login" for a RabbitMQ user too. A failed background read
 (`KeepLoginFresh`) is the core's event 18, logged in the package's category.
+
+`MasonLab.Vault.Redis` logs under `VaultRedisConnection`'s own category, with its own event IDs:
+
+| Event | Level | Message starts with |
+| --- | --- | --- |
+| 1 | Information | `Connected to Redis as the vault user` |
+| 2 | Information | `Redis rejected the vault user` |
+| 3 | Information | `Re-authenticated … Redis connections as the vault user` |
+| 4 | Warning | `Re-authenticating the Redis connections as the vault user … failed` |
+| 5 | Information | `The vault rotated the Redis password of` |
+| 6, 7 | Debug | checking a login failed (Redis unreachable), closing a multiplexer failed |
+
+A failed background read (`KeepLoginFresh`) is the core's event 18 (`Keeping the database login fresh failed`),
+logged in the same category.
 
 ---
 

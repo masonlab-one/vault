@@ -34,6 +34,16 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
     background lease renewal and `Watch(connection)`.
   - `AddVaultRabbitMQ`, which reads the `VaultDatabaseOptions` named `VaultRabbitMQ` (so a database login and a
     RabbitMQ user can be registered side by side) and registers the holder over its own provider.
+- `MasonLab.Vault.Redis`: `VaultRedisConnection`, rotating Redis ACL logins from the vault's `redis-database-plugin`
+  (static and dynamic roles) for StackExchange.Redis 3.6. One `ConnectionMultiplexer` serves the holder's whole life:
+  a new login is written into the multiplexer's configuration, so every reconnect signs in with it, and a new dynamic
+  user is signed in on the open connections with `ReauthenticateAsync` (a RESP2 subscription connection is reconnected
+  and resubscribed); the replaced lease is revoked after `RetiredLoginDrainTime` (default 30 seconds). Leases are
+  renewed in the background (`KeepLoginFresh`). When the multiplexer stays disconnected after a failure, the holder
+  signs in with its login on a second, short-lived multiplexer after `RejectedLoginCheckDelay` (default 2 seconds) and,
+  when Redis rejects it (`WRONGPASS`), reads the login again. A rejected first connect and `ExecuteAsync` are retried
+  once. `AddVaultRedis` registers the holder over its own provider (named `VaultDatabaseOptions` `VaultRedis`) and
+  `IConnectionMultiplexer`. Sentinel configurations are refused.
 
 ## [0.2.0] - 2026-12-20
 

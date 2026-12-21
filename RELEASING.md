@@ -23,7 +23,7 @@ sequenceDiagram
     RW->>RW: Fail unless the tag is on main
     RW-->>M: Waits for "nuget" environment approval
     M->>RW: Approve
-    RW->>RW: dotnet test, then dotnet pack -p:Version=X.Y.Z (all nine packages)
+    RW->>RW: dotnet test, then dotnet pack -p:Version=X.Y.Z (all ten packages)
     RW->>NG: NuGet/login trades the GitHub OIDC token for a 1-hour key
     RW->>NG: dotnet nuget push (skip duplicates)
 ```

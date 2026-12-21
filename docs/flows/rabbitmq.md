@@ -1,6 +1,6 @@
 # Use RabbitMQ
 
-_Step 6 of 13 in the [reading order](../README.md#reading-order)._
+_Step 6 of 14 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.RabbitMQ` gives RabbitMQ.Client 7 the users of the vault's
 [RabbitMQ secrets engine](https://developer.hashicorp.com/vault/docs/secrets/rabbitmq), on HashiCorp Vault and OpenBao
@@ -244,4 +244,4 @@ paths.
 <!-- nav -->
 - Previous: [Use MongoDB](mongodb.md)
 - [Documentation home](../README.md)
-- Next: [Sign in to the vault](sign-in.md)
+- Next: [Use Redis](redis.md)

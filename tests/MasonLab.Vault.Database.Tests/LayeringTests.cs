@@ -4,13 +4,14 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace MasonLab.Vault.Database.Tests;
 
 // The core uses layer folders: Domain depends on nothing of ours, Application on Domain, Infrastructure on both, never the
-// reverse, and no driver, broker client or EF Core anywhere. Each file's namespace follows its folder. Provider packages
-// (MasonLab.Vault.Database.* and MasonLab.Vault.RabbitMQ) are flat: no subfolders, one namespace named after the package.
+// reverse, and no driver, broker client, Redis client or EF Core anywhere. Each file's namespace follows its folder.
+// Provider packages (MasonLab.Vault.Database.*, MasonLab.Vault.RabbitMQ and MasonLab.Vault.Redis) are flat: no subfolders,
+// one namespace named after the package.
 public sealed class LayeringTests
 {
     private const string Root = "MasonLab.Vault.Database";
 
-    private static readonly string[] Drivers = ["Npgsql", "Microsoft.Data.SqlClient", "MySqlConnector", "Oracle", "MongoDB", "RabbitMQ", "Microsoft.EntityFrameworkCore"];
+    private static readonly string[] Drivers = ["Npgsql", "Microsoft.Data.SqlClient", "MySqlConnector", "Oracle", "MongoDB", "RabbitMQ", "StackExchange.Redis", "Microsoft.EntityFrameworkCore"];
 
     private static readonly Dictionary<string, string[]> Forbidden = new(StringComparer.Ordinal)
     {

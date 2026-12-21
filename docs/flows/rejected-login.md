@@ -1,6 +1,6 @@
 # Recover from a rejected login
 
-_Step 11 of 13 in the [reading order](../README.md#reading-order)._
+_Step 12 of 14 in the [reading order](../README.md#reading-order)._
 
 What happens when the database refuses the login: the cached password was rotated by hand, a dynamic lease was revoked
 early, or the vault rotated before the cache noticed.
@@ -16,6 +16,7 @@ early, or the vault rotated before the cache noticed.
 | Oracle | `OracleException` with number `1017` (`ORA-01017`) |
 | MongoDB | `MongoAuthenticationException`, server error `18`, or error `13` with `requires authentication` (see [Use MongoDB](mongodb.md)) |
 | RabbitMQ | `AuthenticationFailureException` (`403 ACCESS_REFUSED`), or a connection closed with `320` because its user was deleted (see [Use RabbitMQ](rabbitmq.md)) |
+| Redis | `RedisConnectionException` with `AuthenticationFailure`, or `RedisServerException` of kind `NoAuth` or `WrongPass`, confirmed by a fresh sign-in (see [Use Redis](redis.md)) |
 | Your own | `DbDriverHooks.IsAuthenticationFailure` |
 
 ## The signals
@@ -31,6 +32,9 @@ early, or the vault rotated before the cache noticed.
    connection and command failure events like signal 2. See [Use MongoDB](mongodb.md).
 4. **RabbitMQ**: `VaultRabbitMQConnection` retries a refused open and `ExecuteAsync` like signal 1, and every
    connection it opens listens to its shutdown and recovery-error events like signal 2. See [Use RabbitMQ](rabbitmq.md).
+5. **Redis**: `VaultRedisConnection` retries a rejected first connect and `ExecuteAsync` like signal 1. When its
+   multiplexer stays disconnected after a failure, it signs in with the login on a second, short-lived multiplexer, and
+   reads the login again only when Redis rejects it. See [Use Redis](redis.md).
 
 ## Flow
 

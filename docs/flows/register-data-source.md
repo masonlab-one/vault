@@ -1,6 +1,6 @@
 # Register a data source
 
-_Step 3 of 13 in the [reading order](../README.md#reading-order)._
+_Step 3 of 14 in the [reading order](../README.md#reading-order)._
 
 Every package registers the same way: a `VaultDatabaseCredentialProvider` singleton, a data source, and
 `DbDataSource` pointing at it. This page lists them and the ways to build a data source without dependency injection.

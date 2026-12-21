@@ -1,6 +1,6 @@
 # Use EF Core
 
-_Step 4 of 13 in the [reading order](../README.md#reading-order)._
+_Step 4 of 14 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.Database.EntityFrameworkCore` adds the vault's login to any EF Core relational provider through a
 connection interceptor.
