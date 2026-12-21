@@ -26,6 +26,9 @@ These packages keep up for you:
 - **Dynamic roles** (`GET {mount}/creds/{role}`): the lease is renewed before it expires; when the role's max TTL caps
   it, a new login is issued while the old one still works, a new pool is built for it, and the old pool is drained,
   cleared and its lease revoked.
+- **Key-value secrets** (`GET {mount}/data/{path}`, KV version 2): for a vault that cannot reach the database, a fixed
+  login kept in a secret is read again every minute, so a new version is used without a restart, and the last password
+  stays in use while the vault is down.
 - **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`, or
   any driver's SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes the next read go to the vault,
   and the open (or MongoDB operation) is retried once with the fresh login.
@@ -77,7 +80,7 @@ builder.Services.AddVaultSqlClientDataSource(
     {
         options.Address = new Uri("https://vault.internal:8200");
         options.Role = "orders-app";
-        options.RoleKind = VaultRoleKind.Dynamic;      // or Static (the default)
+        options.RoleKind = VaultRoleKind.Dynamic;      // or Static (the default), or KeyValue
         options.AuthMethod = VaultAuthMethod.Kubernetes;
         options.KubernetesRole = "orders";
     });
@@ -166,6 +169,7 @@ await using var dataSource = VaultDbDataSource.Create(SomeClientFactory.Instance
 | Role | Read | Refreshed | When the database rejects the login |
 | --- | --- | --- | --- |
 | Static | at the first connection | in the background at the recheck interval (default 1 min) and a moment after each scheduled rotation | the next read goes to the vault and the open is retried once |
+| Key-value | at the first connection | in the background at the recheck interval (default 1 min); never expires | the next read goes to the vault and the open is retried once |
 | Dynamic | at the first connection | lease renewed at 2/3 of its TTL; a new login when the max TTL caps the renewal or the issuing token is replaced | a new login is issued and the open retried once |
 
 Concurrent callers share one vault call. A login past its refresh time keeps being served while the refresh runs, and a

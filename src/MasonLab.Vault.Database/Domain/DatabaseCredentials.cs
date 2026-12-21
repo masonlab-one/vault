@@ -37,7 +37,7 @@ public sealed class DatabaseCredentials
     /// <summary>The database password.</summary>
     public string Password { get; }
 
-    /// <summary>The vault lease of a dynamic login; null for a static role.</summary>
+    /// <summary>The vault lease of a dynamic login; null for a static role or a key-value secret.</summary>
     public string? LeaseId { get; }
 
     /// <summary>True when the vault lets the lease be renewed.</summary>
@@ -45,7 +45,7 @@ public sealed class DatabaseCredentials
 
     /// <summary>
     /// For a dynamic role, the lease's duration when it was issued or last renewed. For a static role, the time that was
-    /// left until the vault's next rotation.
+    /// left until the vault's next rotation. Zero for a key-value secret.
     /// </summary>
     public TimeSpan LeaseDuration { get; }
 
@@ -55,7 +55,10 @@ public sealed class DatabaseCredentials
     /// <summary>From this time a read refreshes the login in the background and keeps serving this one meanwhile.</summary>
     public DateTimeOffset RefreshAt { get; }
 
-    /// <summary>From this time the login is not served any more: a read waits for a fresh one.</summary>
+    /// <summary>
+    /// From this time the login is not served any more: a read waits for a fresh one. <see cref="DateTimeOffset.MaxValue"/>
+    /// for a key-value secret, which stays in use until the vault serves a new one or the database rejects it.
+    /// </summary>
     public DateTimeOffset ExpiresAt { get; }
 
     /// <summary>The user name and times; the password is never included.</summary>

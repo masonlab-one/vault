@@ -64,6 +64,11 @@ internal sealed class VaultHttpApi(HttpClient http, VaultDatabaseOptions options
 
     public async Task<VaultSecret> ReadCredentialsAsync(string token, CancellationToken cancellationToken)
     {
+        if (options.RoleKind == VaultRoleKind.KeyValue)
+        {
+            return await ReadKeyValueAsync(token, cancellationToken).ConfigureAwait(false);
+        }
+
         var isStatic = options.RoleKind == VaultRoleKind.Static;
         var path = $"{Segments(options.Mount)}/{(isStatic ? "static-creds" : "creds")}/{Uri.EscapeDataString(options.Role!)}";
         var answer = await SendAsync(HttpMethod.Get, path, token, null, VaultJsonContext.Default.VaultResponseCredentialData, "database credentials read", cancellationToken).ConfigureAwait(false);
@@ -75,6 +80,28 @@ internal sealed class VaultHttpApi(HttpClient http, VaultDatabaseOptions options
         var duration = TimeSpan.FromSeconds(isStatic ? answer.Data.Ttl ?? 0 : answer.LeaseDuration);
         return new VaultSecret(username, password, answer.LeaseId, answer.Renewable, duration);
     }
+
+    private async Task<VaultSecret> ReadKeyValueAsync(string token, CancellationToken cancellationToken)
+    {
+        var path = $"{Segments(options.Mount)}/data/{Segments(options.Role!)}";
+        var answer = await SendAsync(HttpMethod.Get, path, token, null, VaultJsonContext.Default.VaultResponseJsonElement, "key-value secret read", cancellationToken).ConfigureAwait(false);
+        var secret = answer.Data.ValueKind == JsonValueKind.Object && answer.Data.TryGetProperty("data", out var inner) && inner.ValueKind == JsonValueKind.Object
+            ? inner
+            : throw new VaultCredentialException($"The vault holds no KV v2 secret at {path} (a deleted or destroyed version, or a KV v1 mount).");
+
+        // Key names are given by the caller and safe to show; values never are.
+        var username = options.KeyValueUsername is { Length: > 0 } fixedName
+            ? fixedName
+            : StringAt(secret, options.KeyValueUsernameKey) ?? throw new VaultCredentialException($"The KV v2 secret at {path} has no text value under the user name key '{options.KeyValueUsernameKey}'.");
+        var password = StringAt(secret, options.KeyValuePasswordKey)
+            ?? throw new VaultCredentialException($"The KV v2 secret at {path} has no text value under the password key '{options.KeyValuePasswordKey}'.");
+        return new VaultSecret(username, password, null, false, TimeSpan.Zero);
+    }
+
+    private static string? StringAt(JsonElement secret, string key) =>
+        secret.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text
+            ? text
+            : null;
 
     public async Task<TimeSpan> RenewLeaseAsync(string token, string leaseId, TimeSpan increment, CancellationToken cancellationToken)
     {

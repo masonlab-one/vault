@@ -1,2 +1,9 @@
 #nullable enable
 MasonLab.Vault.Database.Infrastructure.LoginRetirement.LoginRetirement(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, System.TimeSpan drainTime) -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValuePasswordKey.get -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValuePasswordKey.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsername.get -> string?
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsername.set -> void
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsernameKey.get -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsernameKey.set -> void
+MasonLab.Vault.Database.Domain.VaultRoleKind.KeyValue = 2 -> MasonLab.Vault.Database.Domain.VaultRoleKind

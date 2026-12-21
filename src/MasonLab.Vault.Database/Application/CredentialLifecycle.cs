@@ -257,6 +257,14 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
         VaultToken signedIn,
         DateTimeOffset now)
     {
+        if (options.RoleKind == VaultRoleKind.KeyValue)
+        {
+            // Nothing rotates it on a schedule: re-read every recheck interval to see a change, and keep serving the last
+            // password while the vault cannot be read, since the database still accepts it until someone changes it.
+            return new DatabaseCredentials(
+                VaultRoleKind.KeyValue, username, password, null, false, TimeSpan.Zero, now, now + options.StaticRecheckInterval, DateTimeOffset.MaxValue);
+        }
+
         if (options.RoleKind == VaultRoleKind.Static)
         {
             // The password stays valid until the vault's next rotation; re-read a little after it, and at least every

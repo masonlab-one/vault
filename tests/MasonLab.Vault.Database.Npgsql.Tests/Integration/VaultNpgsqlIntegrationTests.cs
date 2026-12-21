@@ -38,6 +38,39 @@ public sealed class VaultNpgsqlIntegrationTests(PostgresVaultFixture fixture)
     }
 
     [Fact]
+    public async Task A_key_value_secret_with_AppRole_follows_a_password_changed_by_hand()
+    {
+        Fixture.Require();
+        const string user = "kv_login";
+        var first = "Kv" + Guid.NewGuid().ToString("N")[..16] + "Aa1";
+        await Fixture.CreateLoginAsync(user, first);
+        await Fixture.WriteKeyValueAsync("orders/db", new { username = user, password = first });
+        using var provider = Fixture.NewProvider("orders/db", o =>
+        {
+            o.RoleKind = VaultRoleKind.KeyValue;
+            o.Mount = VaultDatabaseFixture.KeyValueMount;
+            o.AuthMethod = VaultAuthMethod.AppRole;
+            o.Token = null;
+            o.RoleId = Fixture.AppRoleId;
+            o.SecretId = Fixture.AppSecretId;
+        });
+        await using var source = new NpgsqlDataSourceBuilder(Fixture.Unpooled).UseVaultCredentials(provider).Build();
+        Assert.Equal(user, await Fixture.CurrentUserAsync(source));
+        Assert.Equal(VaultRoleKind.KeyValue, provider.Current!.Kind);
+
+        // A deploy changes the password in the database and writes a new secret version.
+        var second = "Kv" + Guid.NewGuid().ToString("N")[..16] + "Bb2";
+        await Fixture.SetPasswordAsync(user, second);
+        await Fixture.WriteKeyValueAsync("orders/db", new { username = user, password = second });
+
+        // The held password is rejected once; the rejection makes the next open read the new version.
+        var rejected = await Assert.ThrowsAsync<PostgresException>(() => Fixture.CurrentUserAsync(source));
+        Assert.Equal(PostgresErrorCodes.InvalidPassword, rejected.SqlState);
+        Assert.Equal(user, await Fixture.CurrentUserAsync(source));
+        Assert.Equal(second, provider.Current!.Password);
+    }
+
+    [Fact]
     public async Task A_plain_NpgsqlDataSource_recovers_on_the_next_open_after_a_rejection()
     {
         Fixture.Require();

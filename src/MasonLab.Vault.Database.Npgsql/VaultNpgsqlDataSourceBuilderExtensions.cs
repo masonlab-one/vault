@@ -4,17 +4,20 @@ using Npgsql;
 
 namespace MasonLab.Vault.Database.Npgsql;
 
-/// <summary>Plugs a static role's rotating password into a plain <see cref="NpgsqlDataSourceBuilder"/>.</summary>
+/// <summary>
+/// Plugs a static role's rotating password, or a key-value secret's password, into a plain
+/// <see cref="NpgsqlDataSourceBuilder"/>.
+/// </summary>
 public static class VaultNpgsqlDataSourceBuilderExtensions
 {
     /// <summary>
-    /// Connects as the static role's login and asks <paramref name="provider"/> for the password at each physical open, so
-    /// a rotated password is used without a restart. Reads the login once now (blocking) to learn the user name. A
+    /// Connects as the static role's (or key-value secret's) login and asks <paramref name="provider"/> for the password
+    /// at each physical open, so a rotated or changed password is used without a restart. Reads the login once now (blocking) to learn the user name. A
     /// password PostgreSQL rejects (28P01) makes the next open read the vault again. Sets the data source name to
     /// <see cref="Application.VaultDatabaseOptions.DataSourceName"/> when none is set.
     /// </summary>
     /// <param name="builder">The data source builder; its connection string must not hold a password.</param>
-    /// <param name="provider">The provider of a static role.</param>
+    /// <param name="provider">The provider of a static role or a key-value secret.</param>
     /// <returns>The builder.</returns>
     /// <exception cref="NotSupportedException">
     /// The provider reads a dynamic role, whose user name changes with every lease: an <see cref="NpgsqlDataSource"/> has

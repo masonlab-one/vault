@@ -7,7 +7,8 @@ namespace MasonLab.Vault.Database.Infrastructure;
 
 /// <summary>
 /// Reads a database login from the vault's database secrets engine and keeps it fresh: a static role's password is read
-/// again after each rotation, a dynamic role's lease is renewed and, near its maximum TTL, replaced by a new login.
+/// again after each rotation, a dynamic role's lease is renewed and, near its maximum TTL, replaced by a new login, and
+/// a login kept in a KV version 2 secret is read again every recheck interval.
 /// Concurrent callers share one vault call. Thread-safe; register one per role as a singleton.
 /// </summary>
 public sealed class VaultDatabaseCredentialProvider : IDisposable

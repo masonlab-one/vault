@@ -46,7 +46,7 @@ public sealed class RegistrationTests
 
         var failure = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<NpgsqlDataSource>());
 
-        Assert.Contains("static roles only", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("static roles and key-value secrets only", failure.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -71,6 +71,26 @@ public sealed class RegistrationTests
         Assert.Equal("vault:database/app", builder.Name);
         using var source = builder.Build();
         Assert.NotNull(source);
+    }
+
+    [Fact]
+    public void UseVaultCredentials_takes_a_key_value_secret()
+    {
+        using var h = new Harness(o =>
+        {
+            o.RoleKind = VaultRoleKind.KeyValue;
+            o.Mount = "secret";
+            o.Role = "orders/db";
+            o.KeyValueUsername = "orders_app";
+        });
+        h.Vault.On("GET /v1/secret/data/orders/db", FakeVault.KeyValue("""{"password":"pw-1"}"""));
+        var builder = new NpgsqlDataSourceBuilder("Host=db;Password=old");
+
+        builder.UseVaultCredentials(h.Provider);
+
+        Assert.Equal("orders_app", builder.ConnectionStringBuilder.Username);
+        Assert.Null(builder.ConnectionStringBuilder.Password);
+        Assert.Equal("vault:secret/orders/db", builder.Name);
     }
 
     [Fact]

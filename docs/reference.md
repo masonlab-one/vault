@@ -1,6 +1,6 @@
 # API reference
 
-_Step 10 of 11 in the [reading order](README.md#reading-order)._
+_Step 11 of 12 in the [reading order](README.md#reading-order)._
 
 Every public type in the packages, the options they read, and the behaviour you can rely on. The core's namespaces
 follow its layers: `MasonLab.Vault.Database.Domain` (values), `MasonLab.Vault.Database.Application` (options and driver
@@ -37,7 +37,7 @@ package has one namespace named after it.
 | `LoginRetirement` | Core | Drains, cleans up and revokes replaced logins; used by the data sources, the interceptor and `VaultMongoClient`, usable by your own. `new LoginRetirement(provider)` drains for `RetiredPoolDrainTime`; `new LoginRetirement(provider, drainTime)` for a time of its own. `Pending` counts the logins waiting. |
 | `DatabaseCredentials` | Core | A login: `Username`, `Password`, `Kind`, `LeaseId`, `Renewable`, `LeaseDuration`, `IssuedAt`, `RefreshAt`, `ExpiresAt`. `ToString()` leaves the password out. |
 | `VaultDatabaseOptions` | Core | The options below, plus `Validate()` listing every problem. |
-| `VaultRoleKind`, `VaultAuthMethod` | Core | `Static` or `Dynamic`; `Token`, `AppRole` or `Kubernetes`. |
+| `VaultRoleKind`, `VaultAuthMethod` | Core | `Static`, `Dynamic` or `KeyValue`; `Token`, `AppRole` or `Kubernetes`. |
 | `VaultCredentialException` | Core | The vault did not serve a login. `StatusCode` holds the vault's HTTP status when it answered. |
 | `VaultCredentialsInterceptor` | EntityFrameworkCore | The connection interceptor; `For(provider, [hooks])` returns the shared one. |
 | `VaultNpgsqlDataSource`, `VaultNpgsql` | Npgsql | The data source (`Current` is the Npgsql data source of the current login; typed `OpenConnection`), and `Hooks`, `IsAuthenticationFailure`. |
@@ -56,16 +56,19 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | --- | --- | --- |
 | `Address` | required | The vault's address, such as `https://vault.internal:8200`. |
 | `Namespace` | none | Sent as `X-Vault-Namespace`. |
-| `Mount` | `database` | The database secrets engine mount; nested paths such as `platform/postgres` work. |
-| `Role` | required | The role name. |
-| `RoleKind` | `Static` | `Static` reads `static-creds/{role}`, `Dynamic` reads `creds/{role}`. |
+| `Mount` | `database` | The database secrets engine mount (the KV version 2 mount for `KeyValue`); nested paths such as `platform/postgres` work. |
+| `Role` | required | The role name, or for `KeyValue` the secret's path inside the mount. |
+| `RoleKind` | `Static` | `Static` reads `static-creds/{role}`, `Dynamic` reads `creds/{role}`, `KeyValue` reads the KV v2 secret `data/{role}`. See [Use a key-value secret](flows/key-value-secret.md). |
+| `KeyValueUsername` | none | `KeyValue`: a fixed user name, when the secret holds only the password. |
+| `KeyValueUsernameKey` | `username` | `KeyValue`: the key of the user name in the secret, when `KeyValueUsername` is not set. |
+| `KeyValuePasswordKey` | `password` | `KeyValue`: the key of the password in the secret. |
 | `AuthMethod` | `Token` | See [Sign in to the vault](flows/sign-in.md). |
 | `AuthMount` | `approle` / `kubernetes` | The auth method's mount. |
 | `Token`, `TokenFile` | | Token auth. |
 | `RoleId`, `SecretId`, `SecretIdFile` | | AppRole auth. |
 | `KubernetesRole`, `KubernetesTokenFile` | `/var/run/secrets/kubernetes.io/serviceaccount/token` | Kubernetes auth. |
 | `RefreshRatio` | 2/3 | Share of a lease or token TTL after which it is renewed or replaced (0.1 to 0.95). |
-| `StaticRecheckInterval` | 1 minute | Longest a static password is reused without asking the vault. |
+| `StaticRecheckInterval` | 1 minute | Longest a static or key-value password is reused without asking the vault. |
 | `RotationGrace` | 2 seconds | Static roles: the old password is served this long after its scheduled rotation. |
 | `FailureRetryDelay` | 15 seconds | After a failed background refresh, how long before the next try. |
 | `InvalidationGap` | 5 seconds | A login read after a rejection is not thrown away again within this time. |
