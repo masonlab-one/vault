@@ -91,7 +91,7 @@ policy). A user name or password in either is replaced by the vault's login.
 | --- | --- |
 | `GetMultiplexerAsync()` | The multiplexer, connected at the first call. Later calls return the same instance and hand it the vault's login of the moment. |
 | `GetMultiplexer()` | The same, blocking while the vault is asked or the first connect runs. |
-| `ExecuteAsync(operation, cancellationToken)` | Runs the operation and, when it failed because Redis rejected the login and a fresh login was read, runs it once more. |
+| `ExecuteAsync(operation, cancellationToken)` | Runs the operation and, when it failed with a rejected login or a closed connection (Redis closes a deleted user's connections) and a check confirms the login was rejected and a fresh one was read, runs it once more. |
 | `IsAuthenticationFailure(exception)` | True for a `RedisConnectionException` with `AuthenticationFailure`, or a `RedisServerException` of kind `NoAuth` or `WrongPass`. |
 
 `ExecuteAsync` may run the delegate twice: keep it to steps that are safe to repeat. Commands sent through the

@@ -312,6 +312,48 @@ public sealed class VaultRedisConnectionTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_runs_once_more_when_a_closed_connection_was_a_rejected_login()
+    {
+        using var h = new Harness();
+        h.Vault.On(StaticCreds, FakeVault.StaticCreds("app", "pw-1", 3600));
+        await using var rig = new Rig(h, Manual);
+        await rig.Holder.GetMultiplexerAsync(Cancel);
+        h.Vault.On(StaticCreds, FakeVault.StaticCreds("app", "pw-2", 3600));
+        rig.Refuse = (_, password) => password == "pw-1";
+        var calls = 0;
+
+        var result = await rig.Holder.ExecuteAsync(
+            (_, _) => ++calls == 1
+                ? throw new RedisConnectionException(ConnectionFailureType.SocketClosed, CommandFlags.None, "SocketClosed")
+                : Task.FromResult("done"),
+            Cancel);
+
+        Assert.Equal("done", result);
+        Assert.Equal(2, calls);
+        Assert.Equal("pw-2", rig.Holder.Configuration.Password);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_does_not_run_again_after_a_closed_connection_when_the_login_is_accepted()
+    {
+        using var h = new Harness();
+        h.Vault.On(StaticCreds, FakeVault.StaticCreds("app", "pw-1", 3600));
+        await using var rig = new Rig(h, Manual);
+        var calls = 0;
+
+        await Assert.ThrowsAsync<RedisConnectionException>(() => rig.Holder.ExecuteAsync(
+            (_, _) =>
+            {
+                calls++;
+                throw new RedisConnectionException(ConnectionFailureType.SocketClosed, CommandFlags.None, "SocketClosed");
+            },
+            Cancel));
+
+        Assert.Equal(1, calls);
+        Assert.Single(rig.Probes);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_does_not_run_again_after_other_failures()
     {
         using var h = new Harness();
