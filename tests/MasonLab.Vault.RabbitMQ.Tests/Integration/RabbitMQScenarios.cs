@@ -51,7 +51,7 @@ public sealed class RabbitMQScenarios(RabbitMQVaultFixture fixture) : IClassFixt
     {
         fixture.Require();
         var queue = "orders-" + Guid.NewGuid().ToString("N")[..8];
-        var received = new ConcurrentBag<string>();
+        var received = new ConcurrentDictionary<string, bool>(StringComparer.Ordinal);
         var opened = new ConcurrentQueue<IConnection>();
         using var provider = fixture.NewProvider(RabbitMQVaultFixture.ShortMount, o => o.RefreshRatio = 0.5);
         await using var holder = VaultRabbitMQConnection.Create(fixture.ConnectionString, provider, new VaultRabbitMQConnectionOptions
@@ -63,12 +63,14 @@ public sealed class RabbitMQScenarios(RabbitMQVaultFixture fixture) : IClassFixt
                 var channel = await connection.CreateChannelAsync(cancellationToken: token);
                 await channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false, cancellationToken: token);
                 var consumer = new AsyncEventingBasicConsumer(channel);
-                consumer.ReceivedAsync += (_, delivery) =>
+                // Manual acks, as an application would use: a message delivered to a connection that is closed before
+                // the ack is delivered again to the next user's consumer, so none is lost (a redelivery counts once).
+                consumer.ReceivedAsync += async (_, delivery) =>
                 {
-                    received.Add(System.Text.Encoding.UTF8.GetString(delivery.Body.Span));
-                    return Task.CompletedTask;
+                    received.TryAdd(System.Text.Encoding.UTF8.GetString(delivery.Body.Span), true);
+                    await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false);
                 };
-                await channel.BasicConsumeAsync(queue, autoAck: true, consumer, token);
+                await channel.BasicConsumeAsync(queue, autoAck: false, consumer, token);
                 opened.Enqueue(connection);
             },
         }, null);
