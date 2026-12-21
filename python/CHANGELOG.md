@@ -7,7 +7,9 @@ All notable changes to `masonlab-vault-sqlalchemy` are recorded here. The format
 
 ## [Unreleased]
 
-The first release, planned as 0.1.0.
+## [0.1.0] - 2026-12-21
+
+The first release.
 
 ### Added
 
@@ -25,4 +27,5 @@ The first release, planned as 0.1.0.
 - `keep_login_fresh`: renew leases at their refresh time without database traffic.
 - `Clock` and `SystemClock`, for tests that control time.
 
-[Unreleased]: https://github.com/masonlab-one/vault/commits/main/python
+[Unreleased]: https://github.com/masonlab-one/vault/compare/py-v0.1.0...HEAD
+[0.1.0]: https://github.com/masonlab-one/vault/releases/tag/py-v0.1.0
