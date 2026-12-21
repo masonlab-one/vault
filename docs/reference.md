@@ -23,7 +23,7 @@ package has one namespace named after it.
 | `UseVaultCredentials(provider, [refreshInterval])` on `MySqlDataSourceBuilder` | MySqlConnector | A static role's login on a plain MySqlConnector data source. |
 | `AddVaultOracleDataSource(connectionString, [configureOptions])`, `VaultOracle.CreateDataSource(connectionString, provider)` | Oracle | The generic data source over ODP.NET with its hooks. |
 | `AddVaultMongoClient(connectionString, [configureOptions], [configureClient])` | MongoDB | Registers the provider, `VaultMongoClient` and, when the connection string names a database, a transient `IMongoDatabase`. Not `IMongoClient`. See [Use MongoDB](flows/mongodb.md). |
-| `VaultMongoClient.Create(connectionString, provider, options)`, `VaultMongoClient.Create(settings, provider, options)` | MongoDB | The holder without dependency injection; `options` may be null. |
+| `VaultMongoClient.Create(connectionString, provider, options, [logger])`, `VaultMongoClient.Create(settings, provider, options, [logger])` | MongoDB | The holder without dependency injection; `options` may be null. The `ILogger<VaultMongoClient>` logs failed background reads (`KeepLoginFresh`); null logs nothing. |
 | `UseVaultMongoDB(client, databaseName)` on `DbContextOptionsBuilder` and `DbContextOptionsBuilder<TContext>` | MongoDB.EntityFrameworkCore | The MongoDB EF Core provider over the current login's client, with one internal service provider per `VaultMongoClient`. |
 | `AddVaultRabbitMQ(connectionString, [configureOptions], [configureConnection])` | RabbitMQ | Registers `VaultRabbitMQConnection` over its own provider, from the `VaultDatabaseOptions` named `VaultRabbitMQ`. Not `IConnection`. See [Use RabbitMQ](flows/rabbitmq.md). |
 | `VaultRabbitMQConnection.Create(connectionString, provider, options, logger)`, `VaultRabbitMQConnection.Create(factory, provider, options, logger)` | RabbitMQ | The holder without dependency injection; `options` and `logger` may be null. |
@@ -50,7 +50,7 @@ package has one namespace named after it.
 | `VaultSqlClient` | SqlClient | `Hooks`, `IsAuthenticationFailure`, `LoginFailedError` (18456), `CreateDataSource`. |
 | `VaultMySqlDataSource`, `VaultMySqlConnector` | MySqlConnector | The data source (typed `OpenConnection`), and `Hooks`, `IsAuthenticationFailure`. |
 | `VaultOracle` | Oracle | `Hooks`, `IsAuthenticationFailure`, `InvalidLogonError` (1017), `CreateDataSource`. |
-| `VaultMongoClient` | MongoDB | One `MongoClient` per login: `Current` (a snapshot; read it per operation), `GetClientAsync()`, `GetDatabase(name)`, `ExecuteAsync(operation, cancellationToken)` (one retry on a rejected login), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `AuthenticationFailedCode` (18), `UnauthorizedCode` (13), `Dispose`/`DisposeAsync` (the async one revokes a dynamic lease). |
+| `VaultMongoClient` | MongoDB | One `MongoClient` per login: `Current` (a snapshot; read it per operation), `GetClientAsync()`, `GetDatabase(name)`, `ExecuteAsync(operation, cancellationToken)` (one retry on a rejected login), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `AuthenticationFailedCode` (18), `UnauthorizedCode` (13), `Dispose`/`DisposeAsync` (both stop the background reads first; the async one revokes a dynamic lease). |
 | `VaultMongoClientOptions` | MongoDB | The MongoDB options below, plus `Validate()`. |
 | `VaultMongoDbContextOptionsBuilderExtensions` | MongoDB.EntityFrameworkCore | `UseVaultMongoDB`. |
 | `VaultRabbitMQConnection` | RabbitMQ | One RabbitMQ connection per vault user: `GetConnectionAsync()` (a snapshot), `ExecuteAsync(operation, cancellationToken)` (one retry on a refused or deleted user), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `OptionsName` (`VaultRabbitMQ`), `DefaultMount` (`rabbitmq`), `ConnectionForcedCode` (320), `Create(uri or factory, provider, options, logger)`, `Dispose`/`DisposeAsync` (the async one revokes the leases). |
@@ -97,6 +97,7 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | --- | --- | --- |
 | `AuthSource` | null | The database the vault's users live in. Null uses the connection string's `authSource`, else `admin` (`DefaultAuthSource`). |
 | `RetiredClientDrainTime` | 2 minutes | How long a replaced login's `MongoClient` is kept before it is disposed (and a dynamic lease revoked). Used instead of `RetiredPoolDrainTime`. |
+| `KeepLoginFresh` | false | Read the login again in the background at each refresh time (a `VaultLeaseKeeper` started at the holder's first use), so an idle holder renews its lease and moves to the next login before the old one ends. See [Keep the login fresh while idle](flows/mongodb.md#keep-the-login-fresh-while-idle). |
 | `ConfigureSettings` | none | Further set-up of the `MongoClientSettings` (server API, TLS, logging, cluster events): runs once, on a copy, when the holder is created; every login's client is built from the result, and a credential set here is replaced. |
 
 ### RabbitMQ options

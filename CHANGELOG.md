@@ -20,6 +20,11 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
   renewed (or the next login issued) on time for a client that reads the login only when it connects. `onLogin` sees
   every login read; a failure is logged (event 18, `Keeping the database login fresh failed`) and retried after
   `FailureRetryDelay`. `DescribeFailure(exception)` returns log-safe text for a failure.
+- `MasonLab.Vault.Database.MongoDB`: `VaultMongoClientOptions.KeepLoginFresh` (default false), which reads the login
+  again in the background at each refresh time with a `VaultLeaseKeeper` started at the holder's first use, so an idle
+  holder renews its dynamic lease and moves to the next login before the old one ends. The background reads stop when
+  the holder is disposed. `VaultMongoClient.Create` takes an optional `ILogger<VaultMongoClient>` for failed reads;
+  `AddVaultMongoClient` passes the container's.
 - `MasonLab.Vault.RabbitMQ`: dynamic RabbitMQ users from the Vault or OpenBao RabbitMQ secrets engine
   (`{mount}/creds/{role}`, mount `rabbitmq` by default) for RabbitMQ.Client 7, built on the core's sign-in, leases and
   `LoginRetirement`. RabbitMQ.Client reads credentials only at a handshake, and RabbitMQ closes a deleted user's

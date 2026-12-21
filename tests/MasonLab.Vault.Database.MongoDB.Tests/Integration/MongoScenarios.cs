@@ -4,6 +4,7 @@ using MasonLab.Vault.Database.MongoDB;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.Core.Events;
 
 namespace MasonLab.Vault.Database.MongoDB.Tests.Integration;
 
@@ -111,6 +112,59 @@ public sealed class MongoScenarios(MongoVaultFixture fixture) : IClassFixture<Mo
         Assert.True(distinct.Count >= 2, $"Expected a new login, saw {string.Join(", ", distinct)}");
         Assert.All(distinct, u => Assert.StartsWith("v-", u, StringComparison.Ordinal));
         await Waits.ForAsync(async () => !await fixture.LoginExistsAsync(distinct[0]), TimeSpan.FromSeconds(15));
+    }
+
+    [Fact]
+    public async Task KeepLoginFresh_has_the_next_login_in_place_after_an_idle_spell_past_the_max_TTL()
+    {
+        fixture.Require();
+        using var provider = fixture.NewProvider(MongoVaultFixture.DynamicRole, o =>
+        {
+            o.RoleKind = VaultRoleKind.Dynamic;
+            o.RefreshRatio = 0.5;
+        });
+        var rejections = 0;
+        await using var holder = VaultMongoClient.Create(fixture.ConnectionString, provider, new VaultMongoClientOptions
+        {
+            KeepLoginFresh = true,
+            RetiredClientDrainTime = TimeSpan.FromSeconds(1),
+            ConfigureSettings = s => s.ClusterConfigurator = cluster =>
+            {
+                cluster.Subscribe<CommandFailedEvent>(e => Count(e.Failure));
+                cluster.Subscribe<ConnectionOpeningFailedEvent>(e => Count(e.Exception));
+            },
+        });
+        var started = DateTime.UtcNow;
+        var first = await MongoVaultFixture.CurrentUserAsync(await holder.GetClientAsync(Cancel), Cancel);
+
+        // The role's max TTL is 12 s. Nothing reads the login while the app is idle; the keeper renews the lease, then has
+        // the next login issued before the first one ends, and the old user is dropped once its client was retired.
+        await Waits.ForAsync(async () => !await fixture.LoginExistsAsync(first), TimeSpan.FromSeconds(30));
+        var idle = TimeSpan.FromSeconds(14) - (DateTime.UtcNow - started);
+        if (idle > TimeSpan.Zero)
+        {
+            await Task.Delay(idle, Cancel);
+        }
+
+        // The next login is already in place, before anything asks for it: the first operation waits for no vault read.
+        var held = provider.Current!;
+        Assert.NotEqual(first, held.Username);
+        Assert.True(held.ExpiresAt > DateTimeOffset.UtcNow, held.ToString());
+
+        // No ExecuteAsync and its retry: the first operation after the idle spell must succeed as it is.
+        var second = await CountProbesAsUserAsync(await holder.GetClientAsync(Cancel), Cancel);
+
+        Assert.Equal(held.Username, second);
+        Assert.StartsWith("v-", second, StringComparison.Ordinal);
+        Assert.Equal(0, Volatile.Read(ref rejections));
+
+        void Count(Exception? failure)
+        {
+            if (failure is not null && VaultMongoClient.IsAuthenticationFailure(failure))
+            {
+                Interlocked.Increment(ref rejections);
+            }
+        }
     }
 
     [Theory]
