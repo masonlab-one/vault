@@ -1,6 +1,6 @@
 # Choose a provider
 
-_Step 2 of 13 in the [reading order](../README.md#reading-order)._
+_Step 2 of 14 in the [reading order](../README.md#reading-order)._
 
 The core works with any ADO.NET driver through one generic path. Provider packages override parts of it with what
 their driver does better. This page shows both and how they fit.
@@ -65,6 +65,7 @@ flowchart LR
     Mongo["MongoDB: VaultMongoClient"] --> Core
     MongoEf["MongoDB.EntityFrameworkCore: UseVaultMongoDB"] --> Mongo
     Rabbit["MasonLab.Vault.RabbitMQ: VaultRabbitMQConnection"] --> Core
+    Redis["MasonLab.Vault.Redis: VaultRedisConnection"] --> Core
 ```
 
 ## RabbitMQ
@@ -75,6 +76,15 @@ RabbitMQ connection per vault user, because RabbitMQ.Client asks for credentials
 engine issues a new user per lease. A refused user is `AuthenticationFailureException` (`403 ACCESS_REFUSED`), or a
 connection closed with `320` because its user was deleted. `VaultRabbitMQCredentialsProvider` plugs the vault into any
 `ConnectionFactory`. See [Use RabbitMQ](rabbitmq.md).
+
+## Redis
+
+Redis is not a SQL database either. `MasonLab.Vault.Redis` reads ACL users from the database secrets engine's
+`redis-database-plugin` and builds on the same core. It is named apart from the `MasonLab.Vault.Database.*` packages
+because a Redis user is not a database login to most readers, but it uses the same `VaultDatabaseOptions`.
+`VaultRedisConnection` keeps one StackExchange.Redis multiplexer for its whole life: the login is written into the
+multiplexer's configuration, a new dynamic user is signed in on the open connections in place (`AUTH`), and a login
+Redis rejects on reconnect (`WRONGPASS`) is read again. See [Use Redis](redis.md).
 
 ## A driver without a package
 

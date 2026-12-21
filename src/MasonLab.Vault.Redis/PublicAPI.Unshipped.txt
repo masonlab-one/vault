@@ -1,0 +1,27 @@
+#nullable enable
+const MasonLab.Vault.Redis.VaultRedisConnection.OptionsName = "VaultRedis" -> string!
+MasonLab.Vault.Redis.VaultRedisConnection
+MasonLab.Vault.Redis.VaultRedisConnection.Dispose() -> void
+MasonLab.Vault.Redis.VaultRedisConnection.DisposeAsync() -> System.Threading.Tasks.ValueTask
+MasonLab.Vault.Redis.VaultRedisConnection.ExecuteAsync(System.Func<StackExchange.Redis.IConnectionMultiplexer!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+MasonLab.Vault.Redis.VaultRedisConnection.ExecuteAsync<TResult>(System.Func<StackExchange.Redis.IConnectionMultiplexer!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+MasonLab.Vault.Redis.VaultRedisConnection.GetMultiplexer() -> StackExchange.Redis.IConnectionMultiplexer!
+MasonLab.Vault.Redis.VaultRedisConnection.GetMultiplexerAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<StackExchange.Redis.IConnectionMultiplexer!>
+MasonLab.Vault.Redis.VaultRedisConnection.Options.get -> MasonLab.Vault.Redis.VaultRedisConnectionOptions!
+MasonLab.Vault.Redis.VaultRedisConnection.Provider.get -> MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!
+MasonLab.Vault.Redis.VaultRedisConnectionOptions
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.ConfigureOptions.get -> System.Action<StackExchange.Redis.ConfigurationOptions!>?
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.ConfigureOptions.set -> void
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.KeepLoginFresh.get -> bool
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.KeepLoginFresh.set -> void
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.RejectedLoginCheckDelay.get -> System.TimeSpan
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.RejectedLoginCheckDelay.set -> void
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.RetiredLoginDrainTime.get -> System.TimeSpan
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.RetiredLoginDrainTime.set -> void
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.Validate() -> System.Collections.Generic.IReadOnlyList<string!>!
+MasonLab.Vault.Redis.VaultRedisConnectionOptions.VaultRedisConnectionOptions() -> void
+MasonLab.Vault.Redis.VaultRedisServiceCollectionExtensions
+static MasonLab.Vault.Redis.VaultRedisConnection.Create(StackExchange.Redis.ConfigurationOptions! configuration, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Redis.VaultRedisConnectionOptions? options, Microsoft.Extensions.Logging.ILogger<MasonLab.Vault.Redis.VaultRedisConnection!>? logger) -> MasonLab.Vault.Redis.VaultRedisConnection!
+static MasonLab.Vault.Redis.VaultRedisConnection.Create(string! configuration, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.Redis.VaultRedisConnectionOptions? options, Microsoft.Extensions.Logging.ILogger<MasonLab.Vault.Redis.VaultRedisConnection!>? logger) -> MasonLab.Vault.Redis.VaultRedisConnection!
+static MasonLab.Vault.Redis.VaultRedisConnection.IsAuthenticationFailure(System.Exception! exception) -> bool
+static MasonLab.Vault.Redis.VaultRedisServiceCollectionExtensions.AddVaultRedis(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! configuration, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null, System.Action<MasonLab.Vault.Redis.VaultRedisConnectionOptions!>? configureConnection = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

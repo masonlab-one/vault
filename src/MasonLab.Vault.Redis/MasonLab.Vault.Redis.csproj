@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.Vault.Redis</PackageId>
+    <Description>Rotating Redis ACL credentials from the HashiCorp Vault or OpenBao database secrets engine (redis-database-plugin, static and dynamic roles) for StackExchange.Redis. VaultRedisConnection keeps one ConnectionMultiplexer for its whole life: a rotated password or a new dynamic user is written into the multiplexer's configuration for every reconnect, a new dynamic user is signed in on the open connections in place (AUTH) and the replaced lease revoked after a drain time, and a login Redis rejects on reconnect (WRONGPASS) is read again from the vault. Registered with AddVaultRedis, which also registers IConnectionMultiplexer. Builds on MasonLab.Vault.Database: token, AppRole and Kubernetes auth, no Vault SDK dependency.</Description>
+    <PackageTags>redis;stackexchange.redis;vault;hashicorp-vault;openbao;secrets;credentials;rotation;database-secrets-engine;acl</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="StackExchange.Redis" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MasonLab.Vault.Database/MasonLab.Vault.Database.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.Vault.Redis.Tests" />
+  </ItemGroup>
+</Project>

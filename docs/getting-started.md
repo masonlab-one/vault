@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 13 in the [reading order](README.md#reading-order)._
+_Step 1 of 14 in the [reading order](README.md#reading-order)._
 
 Start here. This page takes one app from an empty vault to a connection that uses a vault login and keeps working when
 the vault rotates it. Each step links to the page that explains it in depth.
@@ -14,6 +14,8 @@ the vault rotates it. Each step links to the page that explains it in depth.
   Oracle or MongoDB plugin; HashiCorp Vault ships SQL Server and MongoDB, and its Oracle plugin is a separate download.
 - For RabbitMQ: RabbitMQ with the management plugin, and the vault's RabbitMQ secrets engine (Vault and OpenBao both
   ship it).
+- For Redis: Redis 6 or later with ACLs, and StackExchange.Redis (Vault and OpenBao both ship the
+  `redis-database-plugin`).
 - A way for the app to sign in to the vault: a token, an AppRole, or Kubernetes service account auth.
 
 ## The journey
@@ -40,6 +42,7 @@ flowchart LR
 | MongoDB.Driver (MongoDB) | `MasonLab.Vault.Database.MongoDB` (see [Use MongoDB](flows/mongodb.md)) |
 | MongoDB EF Core provider | `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` |
 | RabbitMQ.Client (RabbitMQ secrets engine) | `MasonLab.Vault.RabbitMQ` (see [Use RabbitMQ](flows/rabbitmq.md)) |
+| StackExchange.Redis (Redis) | `MasonLab.Vault.Redis` (see [Use Redis](flows/redis.md)) |
 
 SQLite has no logins, so it needs none of them. See [Choose a provider](flows/choose-a-provider.md) for what each
 package does on top of the generic path.
@@ -66,9 +69,10 @@ vault write database/roles/orders-app db_name=orders \
 ```
 
 The plugin and statements differ per database (`postgresql-database-plugin`, `mysql-database-plugin`,
-`oracle-database-plugin`); the vault's own documentation lists them. RabbitMQ uses its own engine, set up in
-[Use RabbitMQ](flows/rabbitmq.md#vault-set-up). The app's policy needs `read` on the credentials
-path and, for dynamic roles, `update` on `sys/leases/renew` and `sys/leases/revoke`:
+`oracle-database-plugin`); the vault's own documentation lists them. Redis uses `redis-database-plugin` with ACL rules
+as its statements, set up in [Use Redis](flows/redis.md#vault-set-up). RabbitMQ uses its own engine, set up in
+[Use RabbitMQ](flows/rabbitmq.md#vault-set-up). The app's policy needs `read` on the credentials path and, for
+dynamic roles, `update` on `sys/leases/renew` and `sys/leases/revoke`:
 
 ```hcl
 path "database/static-creds/orders-app" { capabilities = ["read"] }

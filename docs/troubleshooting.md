@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-_Step 13 of 13 in the [reading order](README.md#reading-order)._
+_Step 14 of 14 in the [reading order](README.md#reading-order)._
 
 Fixes for the errors people hit first, and answers to common questions.
 
@@ -97,6 +97,26 @@ recovery keeps retrying the dead user.
 Not this package: RabbitMQ 4 refuses non-durable queues that are not exclusive. Declare shared queues durable (or as
 quorum queues), and per-connection queues exclusive.
 
+### Redis: commands time out with `No connection is available` and `AuthenticationFailure`
+
+The multiplexer cannot reconnect. StackExchange.Redis keeps naming its first authentication failure in these errors,
+so the cause may be a rejected login or Redis being unreachable. The holder tells them apart by signing in on a second
+multiplexer after `RejectedLoginCheckDelay`; its Debug log `Checking the Redis login … failed` says why that sign-in
+failed when it was not a rejection. If the vault keeps serving a login Redis rejects, check that the role's
+`username` (static) or `creation_statements` (dynamic) match the ACL users Redis has, and that the vault's own Redis
+user may run `ACL SETUSER` and `ACL DELUSER`.
+
+### Redis: `NOPERM` errors
+
+A missing ACL permission is not a rejected login and is never retried. Add the command, key pattern (`~…`) or channel
+pattern (`&…`) to the role's `creation_statements`; since Redis 7 a new user has no channel access unless granted. See
+[Use Redis](flows/redis.md#vault-set-up).
+
+### Redis: `Redis Sentinel configurations (serviceName) are not supported`
+
+StackExchange.Redis connects to Sentinel through a copy of the configuration, which the holder cannot write the login
+into. Connect to the primary's endpoints instead.
+
 ### Revocation warnings after a dynamic login is replaced
 
 Add `update` on `sys/leases/revoke` to the policy, or set `RevokeRetiredLeases = false` to let the vault drop old
@@ -110,7 +130,7 @@ Yes. The test suite runs PostgreSQL 17 and MySQL 8.4 against both in dev mode. S
 Vault, because OpenBao ships no SQL Server plugin. Oracle's plugin ships in neither image (it needs Oracle Instant
 Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated in process. MongoDB
 8 runs against HashiCorp Vault only: OpenBao ships no MongoDB plugin. RabbitMQ 4 runs against both: each ships the
-RabbitMQ secrets engine.
+RabbitMQ secrets engine. Redis 8 runs against both.
 
 ### Why is the RabbitMQ package not called `MasonLab.Vault.Database.RabbitMQ`?
 

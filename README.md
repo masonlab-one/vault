@@ -12,8 +12,9 @@
 Rotating database credentials for .NET, straight from the
 [HashiCorp Vault](https://developer.hashicorp.com/vault/docs/secrets/databases) or
 [OpenBao](https://openbao.org/docs/secrets/databases/) database secrets engine, for any ADO.NET driver, any EF Core
-relational provider, and MongoDB (the C# driver and its EF Core provider); and dynamic RabbitMQ users from the
-[RabbitMQ secrets engine](https://developer.hashicorp.com/vault/docs/secrets/rabbitmq) for RabbitMQ.Client.
+relational provider, MongoDB (the C# driver and its EF Core provider), and Redis (StackExchange.Redis); and dynamic
+RabbitMQ users from the [RabbitMQ secrets engine](https://developer.hashicorp.com/vault/docs/secrets/rabbitmq) for
+RabbitMQ.Client.
 
 The database secrets engine is the standard way to stop shipping a fixed database password: the vault rotates a static
 role's password on a schedule, or creates a short-lived login for every lease of a dynamic role. The app then has to
@@ -30,12 +31,10 @@ These packages keep up for you:
 - **Key-value secrets** (`GET {mount}/data/{path}`, KV version 2): for a vault that cannot reach the database, a fixed
   login kept in a secret is read again every minute, so a new version is used without a restart, and the last password
   stays in use while the vault is down.
-- **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`, or
-  any driver's SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes the next read go to the vault,
-  and the open (or MongoDB operation) is retried once with the fresh login.
 - **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`,
-  RabbitMQ `ACCESS_REFUSED`, or any driver's SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes
-  the next read go to the vault, and the open (or MongoDB or RabbitMQ operation) is retried once with the fresh login.
+  RabbitMQ `ACCESS_REFUSED`, Redis `WRONGPASS`, or any driver's SQLSTATE `28000`), after a rotation made by hand or a
+  revoked lease, makes the next read go to the vault, and the open (or MongoDB, RabbitMQ or Redis operation) is retried
+  once with the fresh login.
 - **RabbitMQ users** (`GET {mount}/creds/{role}` on the RabbitMQ secrets engine): one connection per user, the lease
   renewed in the background, and a new user's connection opened before the old lease ends; the old connection is
   drained, closed and its user revoked.
@@ -58,6 +57,7 @@ A generic core works with any ADO.NET driver; provider packages override it with
 | [`MasonLab.Vault.Database.MongoDB`](https://www.nuget.org/packages/MasonLab.Vault.Database.MongoDB) | MongoDB with MongoDB.Driver | `VaultMongoClient`: one `MongoClient` per login (the driver has no password callback), a new client when the login changes, the old one disposed after a drain time, `ExecuteAsync` with one retry on a rejected login, `AddVaultMongoClient`. |
 | [`MasonLab.Vault.Database.MongoDB.EntityFrameworkCore`](https://www.nuget.org/packages/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore) | The MongoDB EF Core provider | `UseVaultMongoDB(...)`: the current login's client per context, one EF Core internal service provider per holder so rotations do not pile them up. |
 | [`MasonLab.Vault.RabbitMQ`](https://www.nuget.org/packages/MasonLab.Vault.RabbitMQ) | RabbitMQ with RabbitMQ.Client 7, from the RabbitMQ secrets engine | `VaultRabbitMQConnection`: one connection per vault user (RabbitMQ.Client reads credentials only at a handshake), a new connection for a new user with `ConnectionOpened` to move consumers, the old one drained, closed and revoked, `ExecuteAsync` with one retry on `ACCESS_REFUSED` or a deleted user, `AddVaultRabbitMQ`; `VaultRabbitMQCredentialsProvider` for any `ConnectionFactory`. Not a database, hence not `MasonLab.Vault.Database.*`; it builds on the same core. |
+| [`MasonLab.Vault.Redis`](https://www.nuget.org/packages/MasonLab.Vault.Redis) | Redis with StackExchange.Redis (`redis-database-plugin`) | `VaultRedisConnection`: one `ConnectionMultiplexer` for life; a new login is written into its configuration and a new dynamic user signed in on the open connections (`AUTH`), a login Redis rejects on reconnect (`WRONGPASS`) is read again, `AddVaultRedis` registers `IConnectionMultiplexer` too. |
 
 SQLite has no database logins, so there is nothing for the vault to issue: no package, and none needed. Any other
 driver (MySql.Data, Snowflake, ClickHouse, …) works with the core and `DbDriverHooks`.
@@ -70,6 +70,7 @@ dotnet add package MasonLab.Vault.Database.EntityFrameworkCore  # with EF Core
 dotnet add package MasonLab.Vault.Database.MongoDB              # MongoDB
 dotnet add package MasonLab.Vault.Database.MongoDB.EntityFrameworkCore  # MongoDB with EF Core
 dotnet add package MasonLab.Vault.RabbitMQ                      # RabbitMQ
+dotnet add package MasonLab.Vault.Redis                         # Redis (StackExchange.Redis)
 ```
 
 Targets .NET 10 and 11 (works on any later version). The EF Core packages follow EF Core's majors: EF Core 10 on .NET
@@ -194,6 +195,25 @@ its connection is drained and closed. See
 [Use RabbitMQ](https://github.com/masonlab-one/vault/blob/main/docs/flows/rabbitmq.md) for the design, the credentials
 provider for factories built elsewhere (Aspire's client integration), and the vault set-up.
 
+### With Redis
+
+```csharp
+using MasonLab.Vault.Redis;
+
+builder.Services.AddVaultRedis(
+    "redis.internal:6379,ssl=true", // no user name or password: they come from the vault
+    options => { /* VaultDatabaseOptions, as above, read from the named instance "VaultRedis" */ });
+
+// Inject IConnectionMultiplexer as usual: it is the same instance through every rotation.
+public sealed class Carts(IConnectionMultiplexer redis)
+{
+    public Task<RedisValue> GetAsync(string id) => redis.GetDatabase().StringGetAsync($"cart:{id}");
+}
+```
+
+See [Use Redis](https://github.com/masonlab-one/vault/blob/main/docs/flows/redis.md) for the ASP.NET Core Redis cache,
+how a rejected login is detected, and the ACL rules a role needs.
+
 ### Any other ADO.NET driver
 
 ```csharp
@@ -235,6 +255,7 @@ Full guides, one page per flow with diagrams, the API reference and troubleshoot
 | Oracle Database 23ai Free | Oracle, EF Core (Oracle provider) | The vault HTTP API simulated in the test suite, against a real Oracle database: neither vault image ships the Oracle plugin, which needs Oracle Instant Client |
 | MongoDB 8 | MongoDB, MongoDB.EntityFrameworkCore | HashiCorp Vault 2.2 (OpenBao ships no MongoDB plugin) |
 | RabbitMQ 4 (management plugin) | RabbitMQ (RabbitMQ.Client 7.3) | OpenBao 2.7 and HashiCorp Vault 2.2 (RabbitMQ secrets engine) |
+| Redis 8 (ACLs) | Redis (StackExchange.Redis 3.6), with the ASP.NET Core Redis cache | OpenBao 2.7 and HashiCorp Vault 2.2 |
 
 All on .NET 10 and 11.
 

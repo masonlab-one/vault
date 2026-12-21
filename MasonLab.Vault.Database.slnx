@@ -9,6 +9,7 @@
     <Project Path="src/MasonLab.Vault.Database.Oracle/MasonLab.Vault.Database.Oracle.csproj" />
     <Project Path="src/MasonLab.Vault.Database.SqlClient/MasonLab.Vault.Database.SqlClient.csproj" />
     <Project Path="src/MasonLab.Vault.RabbitMQ/MasonLab.Vault.RabbitMQ.csproj" />
+    <Project Path="src/MasonLab.Vault.Redis/MasonLab.Vault.Redis.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MasonLab.Vault.Database.Tests/MasonLab.Vault.Database.Tests.csproj" />
@@ -20,5 +21,6 @@
     <Project Path="tests/MasonLab.Vault.Database.Oracle.Tests/MasonLab.Vault.Database.Oracle.Tests.csproj" />
     <Project Path="tests/MasonLab.Vault.Database.SqlClient.Tests/MasonLab.Vault.Database.SqlClient.Tests.csproj" />
     <Project Path="tests/MasonLab.Vault.RabbitMQ.Tests/MasonLab.Vault.RabbitMQ.Tests.csproj" />
+    <Project Path="tests/MasonLab.Vault.Redis.Tests/MasonLab.Vault.Redis.Tests.csproj" />
   </Folder>
 </Solution>
