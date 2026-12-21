@@ -7,3 +7,8 @@ MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsername.set ->
 MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsernameKey.get -> string!
 MasonLab.Vault.Database.Application.VaultDatabaseOptions.KeyValueUsernameKey.set -> void
 MasonLab.Vault.Database.Domain.VaultRoleKind.KeyValue = 2 -> MasonLab.Vault.Database.Domain.VaultRoleKind
+MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper
+MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.DisposeAsync() -> System.Threading.Tasks.ValueTask
+MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.Start() -> void
+MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.VaultLeaseKeeper(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, System.Func<MasonLab.Vault.Database.Domain.DatabaseCredentials!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onLogin = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+static MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.DescribeFailure(System.Exception! exception) -> string!

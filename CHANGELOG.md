@@ -16,6 +16,24 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
   password in use. Every provider package takes it as it takes a static role; `NpgsqlDataSource` registration and
   `UseVaultCredentials` accept it.
 - `VaultDatabaseOptions.KeyValueUsername`, `KeyValueUsernameKey` and `KeyValuePasswordKey`.
+- Core: `VaultLeaseKeeper`, which reads a login again at each refresh time in the background, so a dynamic lease is
+  renewed (or the next login issued) on time for a client that reads the login only when it connects. `onLogin` sees
+  every login read; a failure is logged (event 18, `Keeping the database login fresh failed`) and retried after
+  `FailureRetryDelay`. `DescribeFailure(exception)` returns log-safe text for a failure.
+- `MasonLab.Vault.RabbitMQ`: dynamic RabbitMQ users from the Vault or OpenBao RabbitMQ secrets engine
+  (`{mount}/creds/{role}`, mount `rabbitmq` by default) for RabbitMQ.Client 7, built on the core's sign-in, leases and
+  `LoginRetirement`. RabbitMQ.Client reads credentials only at a handshake, and RabbitMQ closes a deleted user's
+  connections at once (`320 CONNECTION_FORCED`), so:
+  - `VaultRabbitMQConnection` holds one connection per vault user. A new user (max TTL, lost lease, `ACCESS_REFUSED`)
+    gets a new connection, set up by `ConnectionOpened`; the old one is closed after `RetiredConnectionDrainTime`
+    (default 30 seconds) and only then its lease revoked. `KeepLoginFresh` (default on) renews the lease and makes the
+    switch in the background. `ExecuteAsync` retries once on a refused or deleted user; an open refused with
+    `ACCESS_REFUSED` reads a fresh user and opens once more; automatic recovery refused with `ACCESS_REFUSED` marks the
+    login rejected so the next attempt signs in with a new user.
+  - `VaultRabbitMQCredentialsProvider`, an `ICredentialsProvider` for any `ConnectionFactory` (Aspire's included), with
+    background lease renewal and `Watch(connection)`.
+  - `AddVaultRabbitMQ`, which reads the `VaultDatabaseOptions` named `VaultRabbitMQ` (so a database login and a
+    RabbitMQ user can be registered side by side) and registers the holder over its own provider.
 
 ## [0.2.0] - 2026-12-20
 

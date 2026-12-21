@@ -1,6 +1,6 @@
 # API reference
 
-_Step 11 of 12 in the [reading order](README.md#reading-order)._
+_Step 12 of 13 in the [reading order](README.md#reading-order)._
 
 Every public type in the packages, the options they read, and the behaviour you can rely on. The core's namespaces
 follow its layers: `MasonLab.Vault.Database.Domain` (values), `MasonLab.Vault.Database.Application` (options and driver
@@ -25,6 +25,9 @@ package has one namespace named after it.
 | `AddVaultMongoClient(connectionString, [configureOptions], [configureClient])` | MongoDB | Registers the provider, `VaultMongoClient` and, when the connection string names a database, a transient `IMongoDatabase`. Not `IMongoClient`. See [Use MongoDB](flows/mongodb.md). |
 | `VaultMongoClient.Create(connectionString, provider, options)`, `VaultMongoClient.Create(settings, provider, options)` | MongoDB | The holder without dependency injection; `options` may be null. |
 | `UseVaultMongoDB(client, databaseName)` on `DbContextOptionsBuilder` and `DbContextOptionsBuilder<TContext>` | MongoDB.EntityFrameworkCore | The MongoDB EF Core provider over the current login's client, with one internal service provider per `VaultMongoClient`. |
+| `AddVaultRabbitMQ(connectionString, [configureOptions], [configureConnection])` | RabbitMQ | Registers `VaultRabbitMQConnection` over its own provider, from the `VaultDatabaseOptions` named `VaultRabbitMQ`. Not `IConnection`. See [Use RabbitMQ](flows/rabbitmq.md). |
+| `VaultRabbitMQConnection.Create(connectionString, provider, options, logger)`, `VaultRabbitMQConnection.Create(factory, provider, options, logger)` | RabbitMQ | The holder without dependency injection; `options` and `logger` may be null. |
+| `new VaultRabbitMQCredentialsProvider(provider, [keepLoginFresh], [logger])`, then `factory.CredentialsProvider = …` and `Watch(connection)` | RabbitMQ | The vault's user at every handshake of any `ConnectionFactory`, automatic recovery included. |
 
 ## Types you use
 
@@ -35,6 +38,7 @@ package has one namespace named after it.
 | `VaultDbDataSource` | Core | The generic data source: `Factory`, `Hooks`, `GetConnectionString()` (with the current login; never log it). |
 | `DbDriverHooks` | Core | A record: `UsernameKey`, `PasswordKey`, `IsAuthenticationFailure`, `ClearPool`, `WithCredentials(...)`; `Default`; `IsSqlStateAuthenticationFailure`. |
 | `LoginRetirement` | Core | Drains, cleans up and revokes replaced logins; used by the data sources, the interceptor and `VaultMongoClient`, usable by your own. `new LoginRetirement(provider)` drains for `RetiredPoolDrainTime`; `new LoginRetirement(provider, drainTime)` for a time of its own. `Pending` counts the logins waiting. |
+| `VaultLeaseKeeper` | Core | Keeps a login fresh in the background for a client that reads it only when it connects (a broker or cache connection held open for hours): `new VaultLeaseKeeper(provider, [onLogin], [logger])`, `Start()` (once; later calls, and calls after disposal, do nothing), `DisposeAsync()` (stops the loop; revokes nothing). It reads the login at each `RefreshAt`, so a lease is renewed, or the next login issued, on time; `onLogin` sees every login read. A failure is logged (event 18) and retried after `FailureRetryDelay`. `DescribeFailure(exception)` returns log-safe text for a failure: never the message of an exception that may carry a URL. Used by the packages whose clients hold a connection open; usable by your own. |
 | `DatabaseCredentials` | Core | A login: `Username`, `Password`, `Kind`, `LeaseId`, `Renewable`, `LeaseDuration`, `IssuedAt`, `RefreshAt`, `ExpiresAt`. `ToString()` leaves the password out. |
 | `VaultDatabaseOptions` | Core | The options below, plus `Validate()` listing every problem. |
 | `VaultRoleKind`, `VaultAuthMethod` | Core | `Static`, `Dynamic` or `KeyValue`; `Token`, `AppRole` or `Kubernetes`. |
@@ -47,6 +51,10 @@ package has one namespace named after it.
 | `VaultMongoClient` | MongoDB | One `MongoClient` per login: `Current` (a snapshot; read it per operation), `GetClientAsync()`, `GetDatabase(name)`, `ExecuteAsync(operation, cancellationToken)` (one retry on a rejected login), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `AuthenticationFailedCode` (18), `UnauthorizedCode` (13), `Dispose`/`DisposeAsync` (the async one revokes a dynamic lease). |
 | `VaultMongoClientOptions` | MongoDB | The MongoDB options below, plus `Validate()`. |
 | `VaultMongoDbContextOptionsBuilderExtensions` | MongoDB.EntityFrameworkCore | `UseVaultMongoDB`. |
+| `VaultRabbitMQConnection` | RabbitMQ | One RabbitMQ connection per vault user: `GetConnectionAsync()` (a snapshot), `ExecuteAsync(operation, cancellationToken)` (one retry on a refused or deleted user), `Provider`, `Options`, `IsAuthenticationFailure(exception)`, `OptionsName` (`VaultRabbitMQ`), `DefaultMount` (`rabbitmq`), `ConnectionForcedCode` (320), `Create(uri or factory, provider, options, logger)`, `Dispose`/`DisposeAsync` (the async one revokes the leases). |
+| `VaultRabbitMQConnectionOptions` | RabbitMQ | The RabbitMQ options below, plus `Validate()`. |
+| `VaultRabbitMQCredentialsProvider` | RabbitMQ | RabbitMQ.Client's `ICredentialsProvider` over the vault: `GetCredentialsAsync()` (the current user, `ValidUntil` set to the time left on its lease), `Watch(connection)`, `Provider`, `Name`. Renews the lease in the background unless `keepLoginFresh` is false. |
+| `VaultRabbitMQServiceCollectionExtensions` | RabbitMQ | `AddVaultRabbitMQ(connectionString, configureOptions, configureConnection)`. |
 
 ## Options
 
@@ -87,6 +95,19 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | `RetiredClientDrainTime` | 2 minutes | How long a replaced login's `MongoClient` is kept before it is disposed (and a dynamic lease revoked). Used instead of `RetiredPoolDrainTime`. |
 | `ConfigureSettings` | none | Further set-up of the `MongoClientSettings` (server API, TLS, logging, cluster events): runs once, on a copy, when the holder is created; every login's client is built from the result, and a credential set here is replaced. |
 
+### RabbitMQ options
+
+`VaultRabbitMQConnectionOptions`, passed to `VaultRabbitMQConnection.Create` or set through `AddVaultRabbitMQ`'s
+`configureConnection`. `AddVaultRabbitMQ` reads the `VaultDatabaseOptions` named `VaultRabbitMQ`, whose `Mount` defaults
+to `rabbitmq` and `RoleKind` to `Dynamic` (the engine has no static roles; a static role is refused).
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `RetiredConnectionDrainTime` | 30 seconds | How long a replaced user's connection keeps running before it is closed and its lease revoked. Used instead of `RetiredPoolDrainTime`. Keep it shorter than the time a re-issued lease has left. |
+| `KeepLoginFresh` | true | Once the first connection is open, read the login at each refresh time in the background: the lease is renewed and a new user's connection opened without any read by the app. |
+| `ConfigureFactory` | none | Further set-up of the `ConnectionFactory` (TLS, heartbeats, recovery, client name): runs once, when the holder is created. Its user name, password and credentials provider are replaced. |
+| `ConnectionOpened` | none | Runs on every connection the holder opens, before it is handed out and before the old one drains: declare topology and start consumers here. |
+
 ## Behaviour you can rely on
 
 - Concurrent callers share one vault call; a read never waits for the vault while the held login is before its expiry.
@@ -113,6 +134,18 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | 13, 14, 15 | Debug | lease revoked, renewal failed, token refused |
 | 16 | Information | `The password of the database login … changed; the pool of the old password is drained` (for MongoDB: the old client) |
 | 17 | Warning | `Cleaning up the retired database login … failed` |
+| 18 | Warning | `Keeping the database login fresh failed` (from `VaultLeaseKeeper`, in the category of the logger given to it) |
+
+`MasonLab.Vault.RabbitMQ` logs under `VaultRabbitMQConnection` (and `VaultRabbitMQCredentialsProvider`); its own events:
+
+| Event | Level | Message starts with |
+| --- | --- | --- |
+| 1 | Information | `Opened a RabbitMQ connection as the vault user` |
+| 2 | Information | `RabbitMQ refused the vault user` |
+| 3 | Debug | `Closing the retired RabbitMQ connection of … failed` |
+
+The core's events above use the word "database login" for a RabbitMQ user too. A failed background read
+(`KeepLoginFresh`) is the core's event 18, logged in the package's category.
 
 ---
 

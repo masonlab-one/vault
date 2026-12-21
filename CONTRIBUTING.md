@@ -3,8 +3,8 @@
 Thanks for helping. A few rules keep the packages small and dependable:
 
 1. **Small and dependency-light.** The core depends only on the `Microsoft.Extensions.*` abstractions and talks to the
-   vault with a plain `HttpClient`. Each provider package adds exactly one driver (or EF Core Relational, or the MongoDB
-   EF Core provider). Open an issue before adding a dependency.
+   vault with a plain `HttpClient`. Each provider package adds exactly one driver (or EF Core Relational, the MongoDB EF
+   Core provider, or RabbitMQ.Client). Open an issue before adding a dependency.
 2. **Generic first.** Behaviour every driver needs lives in the core (`VaultDataSource`, `VaultDbDataSource`,
    `LoginRetirement`, `DbDriverHooks`). A provider package only overrides what its driver does better: error codes,
    pool clearing, a password callback.
@@ -36,10 +36,11 @@ You need the .NET 11 SDK (it builds the .NET 10 target too) and Docker for the i
 dotnet test --max-parallel-test-modules 2
 ```
 
-The integration tests start PostgreSQL 17, SQL Server 2022, MySQL 8.4, Oracle Database 23ai Free and MongoDB 8, each
-beside a dev-mode vault (OpenBao by default). SQL Server and MongoDB always run HashiCorp Vault, because OpenBao ships
-no SQL Server or MongoDB plugin; Oracle runs against the vault HTTP API simulated in the test suite, because neither
-vault image ships the Oracle plugin. Limiting parallel test modules keeps memory in check. Without Docker the
+The integration tests start PostgreSQL 17, SQL Server 2022, MySQL 8.4, Oracle Database 23ai Free, MongoDB 8 and
+RabbitMQ 4 (with the management plugin), each beside a dev-mode vault (OpenBao by default). SQL Server and MongoDB
+always run HashiCorp Vault, because OpenBao ships no SQL Server or MongoDB plugin; Oracle runs against the vault HTTP
+API simulated in the test suite, because neither vault image ships the Oracle plugin. RabbitMQ runs the vault's
+RabbitMQ secrets engine, which both images ship. Limiting parallel test modules keeps memory in check. Without Docker the
 integration tests are skipped locally; with `CI=true` they fail instead. To run them against HashiCorp Vault instead of
 OpenBao, set `VAULT_IMAGE=hashicorp/vault:<version>`.
 
