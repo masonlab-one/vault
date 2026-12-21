@@ -9,6 +9,8 @@ version. The Python package keeps its own version and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 
 - `VaultRoleKind.KeyValue`: a login kept in a KV version 2 secret (`GET {Mount}/data/{Role}`), for a vault that cannot
@@ -103,6 +105,7 @@ version. The Python package keeps its own version and
 - `MasonLab.Vault.Database.Oracle`: `VaultOracle.Hooks` (`ORA-01017`, `OracleConnection.ClearPool`),
   `VaultOracle.CreateDataSource`, `AddVaultOracleDataSource`.
 
-[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/masonlab-one/vault/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/masonlab-one/vault/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/masonlab-one/vault/releases/tag/v0.1.0
