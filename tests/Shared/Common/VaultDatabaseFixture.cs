@@ -19,6 +19,7 @@ public abstract class VaultDatabaseFixture : IAsyncLifetime
 {
     public const string RootToken = "dev-root-token";
     public const string DynamicRole = "dynamic";
+    public const string KeyValueMount = "kv";
     protected const string DatabaseAlias = "db";
 
     private INetwork? network;
@@ -111,6 +112,12 @@ public abstract class VaultDatabaseFixture : IAsyncLifetime
 
         return name;
     }
+
+    /// <summary>Writes a new version of a KV v2 secret under <see cref="KeyValueMount"/> (real vault only).</summary>
+    public Task WriteKeyValueAsync(string path, object data) =>
+        simulated is not null
+            ? throw new NotSupportedException("The simulated vault has no KV v2 engine.")
+            : PostAsync($"{KeyValueMount}/data/{path}", new { data });
 
     public Task RotateAsync(string staticRole) =>
         simulated is not null ? simulated.RotateAsync(staticRole) : PostAsync($"database/rotate-role/{staticRole}", new { });
@@ -252,6 +259,7 @@ public abstract class VaultDatabaseFixture : IAsyncLifetime
         Root.DefaultRequestHeaders.Add("X-Vault-Token", RootToken);
 
         await PostAsync("sys/mounts/database", new { type = "database" });
+        await PostAsync($"sys/mounts/{KeyValueMount}", new { type = "kv", options = new { version = "2" } });
         await PostAsync($"database/config/{DatabaseAlias}", PluginConfig());
         var role = JsonSerializer.SerializeToNode(DynamicStatements())!.AsObject();
         role["db_name"] = DatabaseAlias;
@@ -265,6 +273,7 @@ public abstract class VaultDatabaseFixture : IAsyncLifetime
             policy = """
                 path "database/static-creds/*" { capabilities = ["read"] }
                 path "database/creds/*" { capabilities = ["read"] }
+                path "kv/data/*" { capabilities = ["read"] }
                 path "sys/leases/renew" { capabilities = ["update"] }
                 path "sys/leases/revoke" { capabilities = ["update"] }
                 """,

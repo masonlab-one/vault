@@ -1,6 +1,6 @@
 # Choose a provider
 
-_Step 2 of 11 in the [reading order](../README.md#reading-order)._
+_Step 2 of 12 in the [reading order](../README.md#reading-order)._
 
 The core works with any ADO.NET driver through one generic path. Provider packages override parts of it with what
 their driver does better. This page shows both and how they fit.

@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-_Step 11 of 11 in the [reading order](README.md#reading-order)._
+_Step 12 of 12 in the [reading order](README.md#reading-order)._
 
 Fixes for the errors people hit first, and answers to common questions.
 
@@ -11,6 +11,14 @@ Fixes for the errors people hit first, and answers to common questions.
 The token's policy lacks `read` on that path, or the path is wrong. Check `Mount`, `Role` and `RoleKind`: a static role
 is read at `static-creds/`, a dynamic one at `creds/`.
 
+### `The vault holds no KV v2 secret at …` or `The KV v2 secret at … has no text value under the … key`
+
+The `KeyValue` read found no secret: the path is wrong, the latest version was deleted or destroyed, or the mount is
+KV version 1. `Mount` is the KV mount and `Role` the path inside it, without `data/`. When the secret is there, check
+the key names: `KeyValuePasswordKey` (default `password`) and `KeyValueUsernameKey` (default `username`), or set
+`KeyValueUsername` when the secret holds only the password. The values must be strings. A 403 at `…/data/…` means the
+policy lacks `read` on the data path. See [Use a key-value secret](flows/key-value-secret.md).
+
 ### `The vault refused the database credentials read …: HTTP 400: unknown role: …`
 
 The role does not exist on that mount, or `RoleKind` names the wrong kind.
@@ -20,7 +28,7 @@ The role does not exist on that mount, or `RoleKind` names the wrong kind.
 The vault is sealed or the node is a standby without request forwarding. The held login keeps being served until it
 expires.
 
-### `NpgsqlDataSource is registered for static roles only`
+### `NpgsqlDataSource is registered for static roles and key-value secrets only`
 
 A dynamic role's user name changes with every lease. Inject `DbDataSource` or `VaultNpgsqlDataSource`, and pass the
 latter to EF Core's `UseNpgsql`, or use the EF Core interceptor.

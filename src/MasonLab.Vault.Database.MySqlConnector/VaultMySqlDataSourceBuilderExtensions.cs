@@ -4,7 +4,10 @@ using MySqlConnector;
 
 namespace MasonLab.Vault.Database.MySqlConnector;
 
-/// <summary>Plugs a static role's rotating password into a plain <see cref="MySqlDataSourceBuilder"/>.</summary>
+/// <summary>
+/// Plugs a static role's rotating password, or a key-value secret's password, into a plain
+/// <see cref="MySqlDataSourceBuilder"/>.
+/// </summary>
 public static class VaultMySqlDataSourceBuilderExtensions
 {
     /// <summary>The default interval at which the data source asks the provider for the password again.</summary>
@@ -18,7 +21,7 @@ public static class VaultMySqlDataSourceBuilderExtensions
     /// set. Prefer <see cref="VaultMySqlDataSource"/>, which also retries an open the server rejects.
     /// </summary>
     /// <param name="builder">The data source builder.</param>
-    /// <param name="provider">The provider of a static role.</param>
+    /// <param name="provider">The provider of a static role or a key-value secret.</param>
     /// <param name="refreshInterval">How often the data source asks for the password; null uses <see cref="DefaultRefreshInterval"/>.</param>
     /// <returns>The builder.</returns>
     /// <exception cref="NotSupportedException">

@@ -28,6 +28,11 @@ public sealed class FakeVault : HttpMessageHandler
     public static string DynamicCreds(string username, string password, string leaseId, int leaseDuration) =>
         $$$"""{"lease_id":"{{{leaseId}}}","renewable":true,"lease_duration":{{{leaseDuration}}},"data":{"username":"{{{username}}}","password":"{{{password}}}"}}""";
 
+    public static string KeyValue(string fields, int version = 1) =>
+        """{"lease_id":"","renewable":false,"lease_duration":0,"data":{"data":""" + fields
+        + ""","metadata":{"version":""" + version.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        + ""","deletion_time":"","destroyed":false}}}""";
+
     public static string Lease(string leaseId, int leaseDuration) =>
         $$$"""{"lease_id":"{{{leaseId}}}","renewable":true,"lease_duration":{{{leaseDuration}}},"data":null}""";
 

@@ -19,9 +19,10 @@ to its flow page; every page ends with links to the previous and next page in th
 | 6 | [Sign in to the vault](flows/sign-in.md) | Token, AppRole and Kubernetes auth, and how the vault token is renewed. |
 | 7 | [Use a static role](flows/static-role.md) | Reading a static role's password and following its rotations. |
 | 8 | [Use a dynamic role](flows/dynamic-role.md) | Leases: renew, re-issue near the max TTL, one pool per login, drain, clear and revoke. |
-| 9 | [Recover from a rejected login](flows/rejected-login.md) | What happens when the database refuses the login, driver by driver. |
-| 10 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
-| 11 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
+| 9 | [Use a key-value secret](flows/key-value-secret.md) | A fixed login kept in a KV v2 secret, for a vault that cannot reach the database. |
+| 10 | [Recover from a rejected login](flows/rejected-login.md) | What happens when the database refuses the login, driver by driver. |
+| 11 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
+| 12 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
 
 ## Terms
 
@@ -30,6 +31,8 @@ to its flow page; every page ends with links to the previous and next page in th
 - **Static role:** one fixed database login whose password the vault rotates on a schedule.
 - **Dynamic role:** a role for which the vault creates a new database login for every lease and drops it when the lease
   ends.
+- **Key-value secret:** a login kept in a KV version 2 secret (`RoleKind = KeyValue`). A person or a deploy changes the
+  password; the vault never touches the database.
 - **Lease:** a dynamic login's lifetime in the vault. It can be renewed up to the role's max TTL.
 - **Login:** a user name and password pair (`DatabaseCredentials`).
 - **Refresh time:** from then on, a read refreshes the login in the background and keeps serving the current one.

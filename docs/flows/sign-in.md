@@ -1,6 +1,6 @@
 # Sign in to the vault
 
-_Step 6 of 11 in the [reading order](../README.md#reading-order)._
+_Step 6 of 12 in the [reading order](../README.md#reading-order)._
 
 How the package gets and keeps a vault token.
 

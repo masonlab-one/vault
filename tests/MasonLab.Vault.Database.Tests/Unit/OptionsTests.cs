@@ -48,6 +48,29 @@ public sealed class OptionsTests
     }
 
     [Fact]
+    public void A_key_value_role_needs_its_keys()
+    {
+        var options = new VaultDatabaseOptions
+        {
+            Address = new Uri("https://vault.test"),
+            Role = "orders/db",
+            Token = "t",
+            RoleKind = VaultRoleKind.KeyValue,
+            KeyValuePasswordKey = " ",
+            KeyValueUsernameKey = string.Empty,
+        };
+
+        var problems = options.Validate();
+
+        Assert.Contains("A KeyValue role needs KeyValuePasswordKey.", problems);
+        Assert.Contains("A KeyValue role needs KeyValueUsername or KeyValueUsernameKey.", problems);
+
+        options.KeyValuePasswordKey = "password";
+        options.KeyValueUsername = "orders_app";
+        Assert.Empty(options.Validate());
+    }
+
+    [Fact]
     public void The_provider_refuses_unusable_options()
     {
         var failure = Assert.Throws<ArgumentException>(() => new VaultDatabaseCredentialProvider(new VaultDatabaseOptions()));

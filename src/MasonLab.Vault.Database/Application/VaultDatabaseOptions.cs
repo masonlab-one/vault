@@ -14,14 +14,35 @@ public sealed class VaultDatabaseOptions
     /// <summary>The vault namespace (Vault Enterprise, OpenBao namespaces), sent as <c>X-Vault-Namespace</c>; null for none.</summary>
     public string? Namespace { get; set; }
 
-    /// <summary>The mount path of the database secrets engine. Default <c>database</c>.</summary>
+    /// <summary>
+    /// The mount path of the database secrets engine, or of the KV version 2 engine for <see cref="VaultRoleKind.KeyValue"/>.
+    /// Default <c>database</c>.
+    /// </summary>
     public string Mount { get; set; } = "database";
 
-    /// <summary>The role to read. Required.</summary>
+    /// <summary>
+    /// The role to read, or for <see cref="VaultRoleKind.KeyValue"/> the secret's path inside the mount (without
+    /// <c>data/</c>, for example <c>orders/database</c>). Required.
+    /// </summary>
     public string? Role { get; set; }
 
-    /// <summary>Static role (fixed login, rotating password) or dynamic role (a new login per lease). Default static.</summary>
+    /// <summary>
+    /// Static role (fixed login, rotating password), dynamic role (a new login per lease) or a KV version 2 secret (fixed
+    /// login, password changed by hand). Default static.
+    /// </summary>
     public VaultRoleKind RoleKind { get; set; } = VaultRoleKind.Static;
+
+    /// <summary>
+    /// <see cref="VaultRoleKind.KeyValue"/>: the database user name to use, when the secret holds only the password. When
+    /// null, the user name is read from the secret's <see cref="KeyValueUsernameKey"/>.
+    /// </summary>
+    public string? KeyValueUsername { get; set; }
+
+    /// <summary><see cref="VaultRoleKind.KeyValue"/>: the key of the user name in the secret. Default <c>username</c>.</summary>
+    public string KeyValueUsernameKey { get; set; } = "username";
+
+    /// <summary><see cref="VaultRoleKind.KeyValue"/>: the key of the password in the secret. Default <c>password</c>.</summary>
+    public string KeyValuePasswordKey { get; set; } = "password";
 
     /// <summary>How to sign in to the vault. Default <see cref="VaultAuthMethod.Token"/>.</summary>
     public VaultAuthMethod AuthMethod { get; set; } = VaultAuthMethod.Token;
@@ -57,8 +78,8 @@ public sealed class VaultDatabaseOptions
     public double RefreshRatio { get; set; } = 2.0 / 3.0;
 
     /// <summary>
-    /// The longest a static role's password is reused without asking the vault, so a rotation made by hand is picked up
-    /// too. Default one minute.
+    /// The longest a static role's or key-value secret's password is reused without asking the vault, so a rotation made
+    /// by hand (or a new secret version) is picked up too. Default one minute.
     /// </summary>
     public TimeSpan StaticRecheckInterval { get; set; } = TimeSpan.FromMinutes(1);
 
@@ -116,12 +137,25 @@ public sealed class VaultDatabaseOptions
 
         if (string.IsNullOrWhiteSpace(Mount))
         {
-            problems.Add("Mount must name the database secrets engine mount.");
+            problems.Add("Mount must name the database secrets engine mount (or the KV v2 mount for a KeyValue role).");
         }
 
         if (string.IsNullOrWhiteSpace(Role))
         {
-            problems.Add("Role must name the database role to read.");
+            problems.Add("Role must name the database role to read (or the secret's path for a KeyValue role).");
+        }
+
+        if (RoleKind == VaultRoleKind.KeyValue)
+        {
+            if (string.IsNullOrWhiteSpace(KeyValuePasswordKey))
+            {
+                problems.Add("A KeyValue role needs KeyValuePasswordKey.");
+            }
+
+            if (string.IsNullOrWhiteSpace(KeyValueUsername) && string.IsNullOrWhiteSpace(KeyValueUsernameKey))
+            {
+                problems.Add("A KeyValue role needs KeyValueUsername or KeyValueUsernameKey.");
+            }
         }
 
         switch (AuthMethod)

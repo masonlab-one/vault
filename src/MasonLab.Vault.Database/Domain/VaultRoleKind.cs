@@ -14,4 +14,12 @@ public enum VaultRoleKind
     /// when the lease ends.
     /// </summary>
     Dynamic,
+
+    /// <summary>
+    /// A login kept in a KV version 2 secret (<c>GET {mount}/data/{path}</c>): a fixed password that a person or a deploy
+    /// changes, for a vault that cannot reach the database. Like a static role it is read again every
+    /// <see cref="Application.VaultDatabaseOptions.StaticRecheckInterval"/>, and at once when the database rejects it;
+    /// unlike one it never expires, so a vault that is down keeps the last password in use.
+    /// </summary>
+    KeyValue,
 }

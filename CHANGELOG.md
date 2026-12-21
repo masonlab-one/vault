@@ -7,6 +7,16 @@ in each package's `PublicAPI.*.txt`) needs a new major version. All packages in 
 
 ## [Unreleased]
 
+### Added
+
+- `VaultRoleKind.KeyValue`: a login kept in a KV version 2 secret (`GET {Mount}/data/{Role}`), for a vault that cannot
+  reach the database. The password is read from `KeyValuePasswordKey` (default `password`), the user name from
+  `KeyValueUsername` or the secret's `KeyValueUsernameKey` (default `username`). It is read again every
+  `StaticRecheckInterval` and at once after a rejected login, and never expires, so a vault that is down keeps the last
+  password in use. Every provider package takes it as it takes a static role; `NpgsqlDataSource` registration and
+  `UseVaultCredentials` accept it.
+- `VaultDatabaseOptions.KeyValueUsername`, `KeyValueUsernameKey` and `KeyValuePasswordKey`.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

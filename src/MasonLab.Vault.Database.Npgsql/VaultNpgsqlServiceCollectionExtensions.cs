@@ -15,7 +15,7 @@ public static class VaultNpgsqlServiceCollectionExtensions
     /// <summary>
     /// Registers, as singletons, a <see cref="VaultDatabaseCredentialProvider"/> (from <see cref="VaultDatabaseOptions"/>,
     /// the container's <see cref="TimeProvider"/> when there is one, and logging), a <see cref="VaultNpgsqlDataSource"/>,
-    /// <see cref="DbDataSource"/> pointing at it, and <see cref="NpgsqlDataSource"/> for static roles (resolving it for a
+    /// <see cref="DbDataSource"/> pointing at it, and <see cref="NpgsqlDataSource"/> for static roles and key-value secrets (resolving it for a
     /// dynamic role throws, since its user name changes). For EF Core, pass the <see cref="VaultNpgsqlDataSource"/> to
     /// <c>UseNpgsql</c>.
     /// </summary>
@@ -45,10 +45,10 @@ public static class VaultNpgsqlServiceCollectionExtensions
         services.TryAddSingleton(sp =>
         {
             var source = sp.GetRequiredService<VaultNpgsqlDataSource>();
-            return source.Provider.Options.RoleKind == VaultRoleKind.Static
+            return source.Provider.Options.RoleKind != VaultRoleKind.Dynamic
                 ? source.Current
                 : throw new InvalidOperationException(
-                    "NpgsqlDataSource is registered for static roles only: a dynamic role's user name changes with every lease. Resolve VaultNpgsqlDataSource or DbDataSource instead.");
+                    "NpgsqlDataSource is registered for static roles and key-value secrets only: a dynamic role's user name changes with every lease. Resolve VaultNpgsqlDataSource or DbDataSource instead.");
         });
         return services;
     }
