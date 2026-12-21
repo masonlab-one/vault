@@ -75,6 +75,37 @@ public sealed class Orders(VaultMongoClient mongo)
 `ExecuteAsync` may run the delegate twice. A rejected login means the step that failed did not reach the database,
 but earlier steps in the same delegate did: keep each call to one operation, or to steps that are safe to repeat.
 
+## Keep the login fresh while idle
+
+By default the holder reads the login only when an operation asks for a client. An app that sits idle lets its dynamic
+lease run out unrenewed: the vault drops the user, and the first operation after the idle spell waits for the vault to
+issue a new login. An operation that lands as a lease ends can still be handed a user the vault is dropping; it is
+rejected once and, through `ExecuteAsync`, retried (a snapshot client from `Current` or `IMongoDatabase` just fails).
+
+Set `KeepLoginFresh` to have the holder read the login in the background at each refresh time, with the core's
+`VaultLeaseKeeper`:
+
+```csharp
+builder.Services.AddVaultMongoClient(
+    "mongodb://mongo.internal:27017/orders?tls=true",
+    options => { /* as above */ },
+    client => client.KeepLoginFresh = true);
+```
+
+- The lease is renewed while the app is idle and, once the role's max TTL caps it, the next login is issued before the
+  old one ends. The holder then moves to it as a read of `Current` would: it builds the new login's client and retires
+  the old one after `RetiredClientDrainTime`.
+- A static role's rotated password is picked up the same way, at the next refresh time.
+- The background reads start at the holder's first use, not when it is created, so creating the holder still reads
+  nothing from the vault. They stop when the holder is disposed, before its clients are.
+- A failed background read is logged (core event 18, `Keeping the database login fresh failed`) in the category of
+  `ILogger<VaultMongoClient>` and tried again after `FailureRetryDelay`; `AddVaultMongoClient` takes that logger from
+  the container, and `VaultMongoClient.Create` takes it as an optional fourth argument.
+
+Turn it on for an app with idle spells longer than a dynamic role's lease (a worker woken by a schedule, an admin API
+with little traffic). It is off by default: an app with steady traffic reads the login often enough without it, and the
+background reads cost one vault call per refresh time for as long as the holder lives.
+
 ## Flow
 
 ```mermaid
@@ -191,7 +222,7 @@ OpenBao ships no MongoDB plugin (its 2.7 image has none), so this package is tes
 - Building a `MongoClient` starts its monitoring of the cluster; one is built per login, not per operation.
 - Keep `RetiredClientDrainTime` longer than your longest operation, cursor or session; work still running on a client
   when it is disposed fails.
-- A rotation with no traffic is noticed at the next read of `Current`, not before.
+- A rotation with no traffic is noticed at the next read of `Current`, not before, unless `KeepLoginFresh` is on.
 
 ---
 

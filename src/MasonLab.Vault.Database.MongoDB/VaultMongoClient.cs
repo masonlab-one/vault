@@ -1,5 +1,6 @@
 using MasonLab.Vault.Database.Domain;
 using MasonLab.Vault.Database.Infrastructure;
+using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 using MongoDB.Driver.Core.Events;
 
@@ -13,8 +14,10 @@ namespace MasonLab.Vault.Database.MongoDB;
 /// <see cref="VaultMongoClientOptions.RetiredClientDrainTime"/> (a dynamic login's lease is then revoked). When MongoDB
 /// rejects a login (on a new connection, or because the connection's user was dropped), the held login is marked rejected so the next read asks the vault again;
 /// <see cref="ExecuteAsync{TResult}"/> also retries the operation once on a fresh client. A client read from
-/// <see cref="Current"/> is a snapshot: read it again for each operation or unit of work, never keep it. Thread-safe;
-/// register one per role as a singleton.
+/// <see cref="Current"/> is a snapshot: read it again for each operation or unit of work, never keep it. With
+/// <see cref="VaultMongoClientOptions.KeepLoginFresh"/> on, a <see cref="VaultLeaseKeeper"/> started at the first use
+/// reads the login again at each refresh time, so an idle holder renews its lease and moves to the next login before the
+/// old one ends. Thread-safe; register one per role as a singleton.
 /// </summary>
 public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
 {
@@ -33,17 +36,19 @@ public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
     private readonly MongoClientSettings settings;
     private readonly string authSource;
     private readonly LoginRetirement retirement;
+    private readonly VaultLeaseKeeper? keeper;
     private readonly Lock gate = new();
     private Held? current;
     private bool disposed;
 
-    private VaultMongoClient(MongoClientSettings settings, string authSource, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions options)
+    private VaultMongoClient(MongoClientSettings settings, string authSource, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions options, ILogger? logger)
     {
         this.settings = settings;
         this.authSource = authSource;
         Provider = provider;
         Options = options;
         retirement = new LoginRetirement(provider, options.RetiredClientDrainTime);
+        keeper = options.KeepLoginFresh ? new VaultLeaseKeeper(provider, OnKeptLogin, logger) : null;
     }
 
     /// <summary>The provider of the login.</summary>
@@ -71,11 +76,30 @@ public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
     /// <param name="options">How clients are built and retired; null uses the defaults.</param>
     /// <returns>The holder.</returns>
     /// <exception cref="ArgumentException">The options are out of range.</exception>
-    public static VaultMongoClient Create(string connectionString, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions? options)
+    public static VaultMongoClient Create(string connectionString, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions? options) =>
+        Create(connectionString, provider, options, null);
+
+    /// <summary>Creates the holder. Nothing is read from the vault until the first use.</summary>
+    /// <param name="connectionString">
+    /// A <c>mongodb://</c> or <c>mongodb+srv://</c> connection string; a user name or password in it is replaced by the
+    /// vault's login, and its <c>authSource</c> is used unless <see cref="VaultMongoClientOptions.AuthSource"/> is set.
+    /// </param>
+    /// <param name="provider">The provider of the login; the holder does not dispose it.</param>
+    /// <param name="options">How clients are built and retired; null uses the defaults.</param>
+    /// <param name="logger">
+    /// The logger for failed background reads (<see cref="VaultMongoClientOptions.KeepLoginFresh"/>); null logs nothing.
+    /// </param>
+    /// <returns>The holder.</returns>
+    /// <exception cref="ArgumentException">The options are out of range.</exception>
+    public static VaultMongoClient Create(
+        string connectionString,
+        VaultDatabaseCredentialProvider provider,
+        VaultMongoClientOptions? options,
+        ILogger<VaultMongoClient>? logger)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         var url = new MongoUrl(connectionString);
-        return Create(MongoClientSettings.FromUrl(url), provider, options, url.AuthenticationSource);
+        return Create(MongoClientSettings.FromUrl(url), provider, options, url.AuthenticationSource, logger);
     }
 
     /// <summary>Creates the holder from settings built in code. Nothing is read from the vault until the first use.</summary>
@@ -84,10 +108,26 @@ public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
     /// <param name="options">How clients are built and retired; null uses the defaults.</param>
     /// <returns>The holder.</returns>
     /// <exception cref="ArgumentException">The options are out of range.</exception>
-    public static VaultMongoClient Create(MongoClientSettings settings, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions? options)
+    public static VaultMongoClient Create(MongoClientSettings settings, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions? options) =>
+        Create(settings, provider, options, null);
+
+    /// <summary>Creates the holder from settings built in code. Nothing is read from the vault until the first use.</summary>
+    /// <param name="settings">The client settings; copied, and their credential replaced by the vault's login.</param>
+    /// <param name="provider">The provider of the login; the holder does not dispose it.</param>
+    /// <param name="options">How clients are built and retired; null uses the defaults.</param>
+    /// <param name="logger">
+    /// The logger for failed background reads (<see cref="VaultMongoClientOptions.KeepLoginFresh"/>); null logs nothing.
+    /// </param>
+    /// <returns>The holder.</returns>
+    /// <exception cref="ArgumentException">The options are out of range.</exception>
+    public static VaultMongoClient Create(
+        MongoClientSettings settings,
+        VaultDatabaseCredentialProvider provider,
+        VaultMongoClientOptions? options,
+        ILogger<VaultMongoClient>? logger)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return Create(settings, provider, options, settings.Credential?.Source);
+        return Create(settings, provider, options, settings.Credential?.Source, logger);
     }
 
     /// <summary>
@@ -176,20 +216,31 @@ public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
         }
     }
 
-    /// <summary>Disposes every client now, the retiring ones included, without revoking leases.</summary>
+    /// <summary>
+    /// Stops the background reads (<see cref="VaultMongoClientOptions.KeepLoginFresh"/>), then disposes every client now,
+    /// the retiring ones included, without revoking leases.
+    /// </summary>
     public void Dispose()
     {
+        // The keeper's loop runs on the thread pool and never needs this thread, so waiting for it here cannot deadlock.
+        keeper?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         TakeCurrent()?.Client.Dispose();
         retirement.Dispose();
     }
 
     /// <summary>
-    /// Disposes every client and, for a dynamic role with <see cref="Application.VaultDatabaseOptions.RevokeRetiredLeases"/>
-    /// on, revokes the leases of the current and the retiring logins.
+    /// Stops the background reads (<see cref="VaultMongoClientOptions.KeepLoginFresh"/>), then disposes every client and,
+    /// for a dynamic role with <see cref="Application.VaultDatabaseOptions.RevokeRetiredLeases"/> on, revokes the leases of
+    /// the current and the retiring logins.
     /// </summary>
     /// <returns>A task that completes when done.</returns>
     public async ValueTask DisposeAsync()
     {
+        if (keeper is not null)
+        {
+            await keeper.DisposeAsync().ConfigureAwait(false);
+        }
+
         var held = TakeCurrent();
         held?.Client.Dispose();
         await retirement.DisposeAsync().ConfigureAwait(false);
@@ -199,7 +250,12 @@ public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
         }
     }
 
-    private static VaultMongoClient Create(MongoClientSettings settings, VaultDatabaseCredentialProvider provider, VaultMongoClientOptions? options, string? settingsAuthSource)
+    private static VaultMongoClient Create(
+        MongoClientSettings settings,
+        VaultDatabaseCredentialProvider provider,
+        VaultMongoClientOptions? options,
+        string? settingsAuthSource,
+        ILogger? logger)
     {
         ArgumentNullException.ThrowIfNull(provider);
         options ??= new VaultMongoClientOptions();
@@ -213,16 +269,35 @@ public sealed class VaultMongoClient : IDisposable, IAsyncDisposable
         options.ConfigureSettings?.Invoke(baseSettings);
         baseSettings.Credential = null;
         var source = options.AuthSource ?? settingsAuthSource ?? VaultMongoClientOptions.DefaultAuthSource;
-        return new VaultMongoClient(baseSettings, source, provider, options);
+        return new VaultMongoClient(baseSettings, source, provider, options, logger);
     }
 
     private MongoClient GetClient(DatabaseCredentials login)
+    {
+        // Started at the first use rather than at creation, so creating the holder still reads nothing from the vault.
+        keeper?.Start();
+        return Switch(login, throwIfDisposed: true)!;
+    }
+
+    private Task OnKeptLogin(DatabaseCredentials login, CancellationToken cancellationToken)
+    {
+        // The same move as a read of Current that sees a new login: build its client, retire the old one.
+        Switch(login, throwIfDisposed: false);
+        return Task.CompletedTask;
+    }
+
+    private MongoClient? Switch(DatabaseCredentials login, bool throwIfDisposed)
     {
         Held? replaced;
         Held fresh;
         lock (gate)
         {
-            ObjectDisposedException.ThrowIf(disposed, this);
+            if (disposed)
+            {
+                ObjectDisposedException.ThrowIf(throwIfDisposed, this);
+                return null;
+            }
+
             if (current is { } held && (Same(held.Login, login) || login.IssuedAt < held.Login.IssuedAt))
             {
                 return held.Client;

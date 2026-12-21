@@ -22,6 +22,15 @@ public sealed class VaultMongoClientOptions
     public TimeSpan RetiredClientDrainTime { get; set; } = TimeSpan.FromMinutes(2);
 
     /// <summary>
+    /// Reads the login again in the background at each refresh time (a <see cref="Infrastructure.VaultLeaseKeeper"/>
+    /// started at the holder's first use and stopped when it is disposed), so a dynamic lease is renewed, or the next
+    /// login issued and its client built, while the application is idle. Without it the login is read only when an
+    /// operation asks for a client: after an idle spell longer than a dynamic role's maximum TTL the first operation can
+    /// be rejected once (the vault dropped the user) and retried. Default false.
+    /// </summary>
+    public bool KeepLoginFresh { get; set; }
+
+    /// <summary>
     /// Further set-up of the client settings (server API, TLS, logging, cluster events). Runs once, on a copy, when the
     /// holder is created; every login's client is built from the result, with the vault's credential replacing any set
     /// here.

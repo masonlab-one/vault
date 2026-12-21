@@ -18,7 +18,11 @@ public sealed class RegistrationTests
                 o.Token = "t";
                 o.Role = "app";
             },
-            o => o.RetiredClientDrainTime = TimeSpan.FromSeconds(5));
+            o =>
+            {
+                o.RetiredClientDrainTime = TimeSpan.FromSeconds(5);
+                o.KeepLoginFresh = true;
+            });
 
         using var provider = services.BuildServiceProvider();
 
@@ -26,6 +30,7 @@ public sealed class RegistrationTests
         Assert.Same(holder, provider.GetRequiredService<VaultMongoClient>());
         Assert.Same(provider.GetRequiredService<VaultDatabaseCredentialProvider>(), holder.Provider);
         Assert.Equal(TimeSpan.FromSeconds(5), holder.Options.RetiredClientDrainTime);
+        Assert.True(holder.Options.KeepLoginFresh);
         Assert.Null(provider.GetService<IMongoClient>());
         var database = Assert.Single(services, d => d.ServiceType == typeof(IMongoDatabase));
         Assert.Equal(ServiceLifetime.Transient, database.Lifetime);

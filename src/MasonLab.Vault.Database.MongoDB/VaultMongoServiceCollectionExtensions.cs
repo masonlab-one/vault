@@ -2,6 +2,7 @@ using MasonLab.Vault.Database.Application;
 using MasonLab.Vault.Database.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
 
 namespace MasonLab.Vault.Database.MongoDB;
@@ -26,7 +27,10 @@ public static class VaultMongoServiceCollectionExtensions
     /// Sets the vault options; null leaves them to other configuration, such as
     /// <c>services.Configure&lt;VaultDatabaseOptions&gt;(configuration.GetSection("VaultDatabase"))</c>.
     /// </param>
-    /// <param name="configureClient">Sets how clients are built and retired; null uses the defaults.</param>
+    /// <param name="configureClient">
+    /// Sets how clients are built and retired, and <see cref="VaultMongoClientOptions.KeepLoginFresh"/>; null uses the
+    /// defaults. Failed background reads are logged by <c>ILogger&lt;VaultMongoClient&gt;</c> when logging is registered.
+    /// </param>
     /// <returns>The service collection.</returns>
     public static IServiceCollection AddVaultMongoClient(
         this IServiceCollection services,
@@ -42,7 +46,11 @@ public static class VaultMongoServiceCollectionExtensions
         {
             var options = new VaultMongoClientOptions();
             configureClient?.Invoke(options);
-            return VaultMongoClient.Create(connectionString, sp.GetRequiredService<VaultDatabaseCredentialProvider>(), options);
+            return VaultMongoClient.Create(
+                connectionString,
+                sp.GetRequiredService<VaultDatabaseCredentialProvider>(),
+                options,
+                sp.GetService<ILogger<VaultMongoClient>>());
         });
         if (databaseName is not null)
         {
