@@ -128,8 +128,8 @@ Full guides, one page per flow with diagrams:
 
 | Database | Drivers | Tested against |
 | --- | --- | --- |
-| PostgreSQL 17 | psycopg 3, asyncpg | OpenBao 2.7 and HashiCorp Vault 2.2 |
-| MySQL 8.4 | PyMySQL, aiomysql | OpenBao 2.7 and HashiCorp Vault 2.2 |
+| PostgreSQL 17 and 19 | psycopg 3, asyncpg | OpenBao 2.7 and HashiCorp Vault 2.2 |
+| MySQL 8.4 LTS and 9.7 LTS | PyMySQL, aiomysql | OpenBao 2.7 and HashiCorp Vault 2.2 |
 
 Python 3.11 to 3.14, SQLAlchemy 2.0 and 2.1. Other drivers that take `user` and `password` keyword arguments work
 through the same events; recognising their rejected logins may need your own `authentication_failure` predicate.

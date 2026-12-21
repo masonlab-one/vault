@@ -6,7 +6,7 @@ using Testcontainers.MsSql;
 namespace MasonLab.Vault.Database.Testing;
 
 /// <summary>
-/// SQL Server 2022 with the vault's mssql-database-plugin. OpenBao ships no SQL Server plugin, so this fixture always runs
+/// SQL Server (DatabaseImages.SqlServer) with the vault's mssql-database-plugin. OpenBao ships no SQL Server plugin, so this fixture always runs
 /// HashiCorp Vault (VAULT_IMAGE when it names a hashicorp/vault image).
 /// </summary>
 public sealed class SqlServerVaultFixture : VaultDatabaseFixture
@@ -35,7 +35,7 @@ public sealed class SqlServerVaultFixture : VaultDatabaseFixture
 
     protected override async Task<string> StartDatabaseAsync(INetwork network)
     {
-        sqlServer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
+        sqlServer = new MsSqlBuilder(DatabaseImages.SqlServer)
             .WithNetwork(network)
             .WithNetworkAliases(DatabaseAlias)
             .WithPassword(SaPassword)

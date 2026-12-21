@@ -5,7 +5,7 @@ using Testcontainers.MySql;
 
 namespace MasonLab.Vault.Database.Testing;
 
-/// <summary>MySQL 8.4 with the vault's mysql-database-plugin.</summary>
+/// <summary>MySQL (DatabaseImages.MySql) with the vault's mysql-database-plugin.</summary>
 public sealed class MySqlVaultFixture : VaultDatabaseFixture
 {
     private const string RootPassword = "mysql-root";
@@ -32,7 +32,7 @@ public sealed class MySqlVaultFixture : VaultDatabaseFixture
 
     protected override async Task<string> StartDatabaseAsync(INetwork network)
     {
-        mysql = new MySqlBuilder("mysql:8.4")
+        mysql = new MySqlBuilder(DatabaseImages.MySql)
             .WithNetwork(network)
             .WithNetworkAliases(DatabaseAlias)
             .WithUsername("root")

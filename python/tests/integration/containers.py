@@ -18,8 +18,9 @@ import pytest
 
 OPENBAO = "openbao/openbao:2.7.4"
 HASHICORP_VAULT = "hashicorp/vault:2.2.2"
-POSTGRES = "postgres:17"
-MYSQL = "mysql:8.4"
+# The newest releases by default; CI runs the integration tests again with the oldest supported ones.
+POSTGRES = os.environ.get("POSTGRES_IMAGE") or "postgres:19"
+MYSQL = os.environ.get("MYSQL_IMAGE") or "mysql:9.7"
 ROOT_TOKEN = "dev-root-token"  # a throwaway dev-mode vault's root token
 
 

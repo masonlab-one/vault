@@ -9,6 +9,11 @@ version. The Python package keeps its own version and
 
 ## [Unreleased]
 
+### Changed
+
+- Tested with the newest database releases as well as the oldest supported ones: PostgreSQL 17 and 19, SQL Server
+  2022 and 2025, MySQL 8.4 and 9.7, MongoDB 8 and 9, and Oracle AI Database 26ai Free. No package code changed.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

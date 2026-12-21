@@ -257,11 +257,11 @@ Full guides, one page per flow with diagrams, the API reference and troubleshoot
 
 | Server | Package | Tested against |
 | --- | --- | --- |
-| PostgreSQL 17 | Npgsql, core (generic), EF Core (Npgsql provider) | OpenBao 2.7 and HashiCorp Vault 2.2 |
-| SQL Server 2022 | SqlClient, EF Core (SQL Server provider) | HashiCorp Vault 2.2 (OpenBao ships no SQL Server plugin) |
-| MySQL 8.4 | MySqlConnector, EF Core (MySql.EntityFrameworkCore, .NET 10 only) | OpenBao 2.7 and HashiCorp Vault 2.2 |
-| Oracle Database 23ai Free | Oracle, EF Core (Oracle provider) | The vault HTTP API simulated in the test suite, against a real Oracle database: neither vault image ships the Oracle plugin, which needs Oracle Instant Client |
-| MongoDB 8 | MongoDB, MongoDB.EntityFrameworkCore | HashiCorp Vault 2.2 (OpenBao ships no MongoDB plugin) |
+| PostgreSQL 17 and 19 | Npgsql, core (generic), EF Core (Npgsql provider) | OpenBao 2.7 and HashiCorp Vault 2.2 |
+| SQL Server 2022 and 2025 | SqlClient, EF Core (SQL Server provider) | HashiCorp Vault 2.2 (OpenBao ships no SQL Server plugin) |
+| MySQL 8.4 LTS and 9.7 LTS | MySqlConnector, EF Core (MySql.EntityFrameworkCore, .NET 10 only) | OpenBao 2.7 and HashiCorp Vault 2.2 |
+| Oracle AI Database 26ai Free | Oracle, EF Core (Oracle provider) | The vault HTTP API simulated in the test suite, against a real Oracle database: neither vault image ships the Oracle plugin, which needs Oracle Instant Client |
+| MongoDB 8 and 9 | MongoDB, MongoDB.EntityFrameworkCore | HashiCorp Vault 2.2 (OpenBao ships no MongoDB plugin) |
 | RabbitMQ 4 (management plugin) | RabbitMQ (RabbitMQ.Client 7.3) | OpenBao 2.7 and HashiCorp Vault 2.2 (RabbitMQ secrets engine) |
 | Redis 8 (ACLs) | Redis (StackExchange.Redis 3.6), with the ASP.NET Core Redis cache | OpenBao 2.7 and HashiCorp Vault 2.2 |
 

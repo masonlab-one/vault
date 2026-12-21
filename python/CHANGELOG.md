@@ -7,6 +7,10 @@ All notable changes to `masonlab-vault-sqlalchemy` are recorded here. The format
 
 ## [Unreleased]
 
+### Changed
+
+- Tested with PostgreSQL 17 and 19 and MySQL 8.4 and 9.7. No package code changed.
+
 ## [0.1.0] - 2026-12-21
 
 The first release.

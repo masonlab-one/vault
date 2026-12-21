@@ -126,11 +126,11 @@ logins at their max TTL.
 
 ### Does it work with OpenBao and HashiCorp Vault?
 
-Yes. The test suite runs PostgreSQL 17 and MySQL 8.4 against both in dev mode. SQL Server 2022 runs against HashiCorp
-Vault, because OpenBao ships no SQL Server plugin. Oracle's plugin ships in neither image (it needs Oracle Instant
-Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated in process. MongoDB
-8 runs against HashiCorp Vault only: OpenBao ships no MongoDB plugin. RabbitMQ 4 runs against both: each ships the
-RabbitMQ secrets engine. Redis 8 runs against both.
+Yes. The test suite runs PostgreSQL 17 and 19 and MySQL 8.4 and 9.7 against both in dev mode. SQL Server 2022 and 2025
+run against HashiCorp Vault, because OpenBao ships no SQL Server plugin. Oracle's plugin ships in neither image (it
+needs Oracle Instant Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated
+in process. MongoDB 8 and 9 run against HashiCorp Vault only: OpenBao ships no MongoDB plugin. RabbitMQ 4 runs against
+both: each ships the RabbitMQ secrets engine. Redis 8 runs against both.
 
 ### Why is the RabbitMQ package not called `MasonLab.Vault.Database.RabbitMQ`?
 
