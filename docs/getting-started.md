@@ -18,6 +18,10 @@ the vault rotates it. Each step links to the page that explains it in depth.
   `redis-database-plugin`).
 - A way for the app to sign in to the vault: a token, an AppRole, or Kubernetes service account auth.
 
+Every release is tested against the oldest and newest supported database releases: PostgreSQL 17 and 19, SQL Server
+2022 and 2025, MySQL 8.4 and 9.7, MongoDB 8 and 9, and Oracle AI Database 26ai Free, plus RabbitMQ 4 and Redis 8. The
+vaults are OpenBao 2.7 and HashiCorp Vault 2.2.
+
 ## The journey
 
 ```mermaid
