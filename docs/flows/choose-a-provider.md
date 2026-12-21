@@ -1,6 +1,6 @@
 # Choose a provider
 
-_Step 2 of 12 in the [reading order](../README.md#reading-order)._
+_Step 2 of 13 in the [reading order](../README.md#reading-order)._
 
 The core works with any ADO.NET driver through one generic path. Provider packages override parts of it with what
 their driver does better. This page shows both and how they fit.
@@ -64,7 +64,17 @@ flowchart LR
     Ora["Oracle: Hooks preset"] --> Core
     Mongo["MongoDB: VaultMongoClient"] --> Core
     MongoEf["MongoDB.EntityFrameworkCore: UseVaultMongoDB"] --> Mongo
+    Rabbit["MasonLab.Vault.RabbitMQ: VaultRabbitMQConnection"] --> Core
 ```
+
+## RabbitMQ
+
+`MasonLab.Vault.RabbitMQ` reads users from the vault's RabbitMQ secrets engine, not the database secrets engine, so it
+is named apart from the database packages; it builds on the same core all the same. `VaultRabbitMQConnection` holds one
+RabbitMQ connection per vault user, because RabbitMQ.Client asks for credentials only when a connection opens and the
+engine issues a new user per lease. A refused user is `AuthenticationFailureException` (`403 ACCESS_REFUSED`), or a
+connection closed with `320` because its user was deleted. `VaultRabbitMQCredentialsProvider` plugs the vault into any
+`ConnectionFactory`. See [Use RabbitMQ](rabbitmq.md).
 
 ## A driver without a package
 

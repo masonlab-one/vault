@@ -16,18 +16,21 @@ to its flow page; every page ends with links to the previous and next page in th
 | 3 | [Register a data source](flows/register-data-source.md) | `Add…DataSource` for every package, and the data sources without dependency injection. |
 | 4 | [Use EF Core](flows/entity-framework-core.md) | `UseVaultCredentials`: the connection interceptor for any EF Core relational provider. |
 | 5 | [Use MongoDB](flows/mongodb.md) | `VaultMongoClient`: a `MongoClient` per login, retry on a rejected login, and the MongoDB EF Core provider. |
-| 6 | [Sign in to the vault](flows/sign-in.md) | Token, AppRole and Kubernetes auth, and how the vault token is renewed. |
-| 7 | [Use a static role](flows/static-role.md) | Reading a static role's password and following its rotations. |
-| 8 | [Use a dynamic role](flows/dynamic-role.md) | Leases: renew, re-issue near the max TTL, one pool per login, drain, clear and revoke. |
-| 9 | [Use a key-value secret](flows/key-value-secret.md) | A fixed login kept in a KV v2 secret, for a vault that cannot reach the database. |
-| 10 | [Recover from a rejected login](flows/rejected-login.md) | What happens when the database refuses the login, driver by driver. |
-| 11 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
-| 12 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
+| 6 | [Use RabbitMQ](flows/rabbitmq.md) | `VaultRabbitMQConnection`: a connection per vault user from the RabbitMQ secrets engine, drained and revoked, and the credentials provider for any `ConnectionFactory`. |
+| 7 | [Sign in to the vault](flows/sign-in.md) | Token, AppRole and Kubernetes auth, and how the vault token is renewed. |
+| 8 | [Use a static role](flows/static-role.md) | Reading a static role's password and following its rotations. |
+| 9 | [Use a dynamic role](flows/dynamic-role.md) | Leases: renew, re-issue near the max TTL, one pool per login, drain, clear and revoke. |
+| 10 | [Use a key-value secret](flows/key-value-secret.md) | A fixed login kept in a KV v2 secret, for a vault that cannot reach the database. |
+| 11 | [Recover from a rejected login](flows/rejected-login.md) | What happens when the database refuses the login, driver by driver. |
+| 12 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
+| 13 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
 
 ## Terms
 
 - **Vault:** HashiCorp Vault or OpenBao. Both serve the same HTTP API, and the packages work with either.
 - **Database secrets engine:** the vault engine that manages database logins, mounted at `database/` by default.
+- **RabbitMQ secrets engine:** the vault engine that creates a RabbitMQ user per lease, mounted at `rabbitmq/` by
+  default. It has dynamic roles only.
 - **Static role:** one fixed database login whose password the vault rotates on a schedule.
 - **Dynamic role:** a role for which the vault creates a new database login for every lease and drops it when the lease
   ends.
@@ -42,4 +45,5 @@ to its flow page; every page ends with links to the previous and next page in th
 - **Driver hooks:** `DbDriverHooks`, what the generic path needs to know about a driver: connection string keys, how to
   recognise a rejected login, how to clear a pool.
 - **Rejected login:** the database refused the user name and password, for example PostgreSQL's `28P01`, SQL Server's
-  `18456`, MySQL's `1045`, Oracle's `ORA-01017` or MongoDB's `AuthenticationFailed` (18).
+  `18456`, MySQL's `1045`, Oracle's `ORA-01017`, MongoDB's `AuthenticationFailed` (18) or RabbitMQ's `ACCESS_REFUSED`
+  (403).

@@ -4,13 +4,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace MasonLab.Vault.Database.Tests;
 
 // The core uses layer folders: Domain depends on nothing of ours, Application on Domain, Infrastructure on both, never the
-// reverse, and no driver or EF Core anywhere. Each file's namespace follows its folder. Provider packages are flat: no
-// subfolders, one namespace named after the package.
+// reverse, and no driver, broker client or EF Core anywhere. Each file's namespace follows its folder. Provider packages
+// (MasonLab.Vault.Database.* and MasonLab.Vault.RabbitMQ) are flat: no subfolders, one namespace named after the package.
 public sealed class LayeringTests
 {
     private const string Root = "MasonLab.Vault.Database";
 
-    private static readonly string[] Drivers = ["Npgsql", "Microsoft.Data.SqlClient", "MySqlConnector", "Oracle", "MongoDB", "Microsoft.EntityFrameworkCore"];
+    private static readonly string[] Drivers = ["Npgsql", "Microsoft.Data.SqlClient", "MySqlConnector", "Oracle", "MongoDB", "RabbitMQ", "Microsoft.EntityFrameworkCore"];
 
     private static readonly Dictionary<string, string[]> Forbidden = new(StringComparer.Ordinal)
     {
@@ -65,7 +65,10 @@ public sealed class LayeringTests
     public void Provider_packages_are_flat_with_one_namespace()
     {
         var problems = new List<string>();
-        foreach (var project in Directory.EnumerateDirectories(Path.Combine(RepoRoot, "src")).Where(p => Path.GetFileName(p).StartsWith(Root + ".", StringComparison.Ordinal)))
+        var packages = Directory.EnumerateDirectories(Path.Combine(RepoRoot, "src"))
+            .Where(p => Path.GetFileName(p).StartsWith("MasonLab.Vault.", StringComparison.Ordinal) && Path.GetFileName(p) != Root)
+            .ToList();
+        foreach (var project in packages)
         {
             var name = Path.GetFileName(project);
             var nested = Directory.EnumerateFiles(project, "*.cs", SearchOption.AllDirectories)

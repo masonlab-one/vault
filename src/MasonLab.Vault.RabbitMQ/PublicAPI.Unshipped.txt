@@ -1,0 +1,36 @@
+#nullable enable
+const MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.ConnectionForcedCode = 320 -> int
+const MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.DefaultMount = "rabbitmq" -> string!
+const MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.OptionsName = "VaultRabbitMQ" -> string!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.Dispose() -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.DisposeAsync() -> System.Threading.Tasks.ValueTask
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.ExecuteAsync(System.Func<RabbitMQ.Client.IConnection!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.ExecuteAsync<TResult>(System.Func<RabbitMQ.Client.IConnection!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.GetConnectionAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<RabbitMQ.Client.IConnection!>
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.Options.get -> MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.Provider.get -> MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.ConfigureFactory.get -> System.Action<RabbitMQ.Client.ConnectionFactory!>?
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.ConfigureFactory.set -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.ConnectionOpened.get -> System.Func<RabbitMQ.Client.IConnection!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.ConnectionOpened.set -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.KeepLoginFresh.get -> bool
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.KeepLoginFresh.set -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.RetiredConnectionDrainTime.get -> System.TimeSpan
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.RetiredConnectionDrainTime.set -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.Validate() -> System.Collections.Generic.IReadOnlyList<string!>!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions.VaultRabbitMQConnectionOptions() -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.Dispose() -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.DisposeAsync() -> System.Threading.Tasks.ValueTask
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.GetCredentialsAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<RabbitMQ.Client.Credentials!>!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.Name.get -> string!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.Provider.get -> MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider!
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.VaultRabbitMQCredentialsProvider(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, bool keepLoginFresh = true, Microsoft.Extensions.Logging.ILogger<MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider!>? logger = null) -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQCredentialsProvider.Watch(RabbitMQ.Client.IConnection! connection) -> void
+MasonLab.Vault.RabbitMQ.VaultRabbitMQServiceCollectionExtensions
+static MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.Create(RabbitMQ.Client.ConnectionFactory! factory, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions? options, Microsoft.Extensions.Logging.ILogger<MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection!>? logger) -> MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection!
+static MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.Create(string! connectionString, MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions? options, Microsoft.Extensions.Logging.ILogger<MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection!>? logger) -> MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection!
+static MasonLab.Vault.RabbitMQ.VaultRabbitMQConnection.IsAuthenticationFailure(System.Exception! exception) -> bool
+static MasonLab.Vault.RabbitMQ.VaultRabbitMQServiceCollectionExtensions.AddVaultRabbitMQ(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! connectionString, System.Action<MasonLab.Vault.Database.Application.VaultDatabaseOptions!>? configureOptions = null, System.Action<MasonLab.Vault.RabbitMQ.VaultRabbitMQConnectionOptions!>? configureConnection = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 12 in the [reading order](README.md#reading-order)._
+_Step 1 of 13 in the [reading order](README.md#reading-order)._
 
 Start here. This page takes one app from an empty vault to a connection that uses a vault login and keeps working when
 the vault rotates it. Each step links to the page that explains it in depth.
@@ -12,6 +12,8 @@ the vault rotates it. Each step links to the page that explains it in depth.
   with a vault database plugin and an ADO.NET driver.
 - HashiCorp Vault or OpenBao with the database secrets engine, able to reach your database. OpenBao ships no SQL Server,
   Oracle or MongoDB plugin; HashiCorp Vault ships SQL Server and MongoDB, and its Oracle plugin is a separate download.
+- For RabbitMQ: RabbitMQ with the management plugin, and the vault's RabbitMQ secrets engine (Vault and OpenBao both
+  ship it).
 - A way for the app to sign in to the vault: a token, an AppRole, or Kubernetes service account auth.
 
 ## The journey
@@ -37,6 +39,7 @@ flowchart LR
 | EF Core, any relational provider | `MasonLab.Vault.Database.EntityFrameworkCore`, plus the driver's package for its hooks |
 | MongoDB.Driver (MongoDB) | `MasonLab.Vault.Database.MongoDB` (see [Use MongoDB](flows/mongodb.md)) |
 | MongoDB EF Core provider | `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` |
+| RabbitMQ.Client (RabbitMQ secrets engine) | `MasonLab.Vault.RabbitMQ` (see [Use RabbitMQ](flows/rabbitmq.md)) |
 
 SQLite has no logins, so it needs none of them. See [Choose a provider](flows/choose-a-provider.md) for what each
 package does on top of the generic path.
@@ -63,7 +66,8 @@ vault write database/roles/orders-app db_name=orders \
 ```
 
 The plugin and statements differ per database (`postgresql-database-plugin`, `mysql-database-plugin`,
-`oracle-database-plugin`); the vault's own documentation lists them. The app's policy needs `read` on the credentials
+`oracle-database-plugin`); the vault's own documentation lists them. RabbitMQ uses its own engine, set up in
+[Use RabbitMQ](flows/rabbitmq.md#vault-set-up). The app's policy needs `read` on the credentials
 path and, for dynamic roles, `update` on `sys/leases/renew` and `sys/leases/revoke`:
 
 ```hcl

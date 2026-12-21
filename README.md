@@ -12,7 +12,8 @@
 Rotating database credentials for .NET, straight from the
 [HashiCorp Vault](https://developer.hashicorp.com/vault/docs/secrets/databases) or
 [OpenBao](https://openbao.org/docs/secrets/databases/) database secrets engine, for any ADO.NET driver, any EF Core
-relational provider, and MongoDB (the C# driver and its EF Core provider).
+relational provider, and MongoDB (the C# driver and its EF Core provider); and dynamic RabbitMQ users from the
+[RabbitMQ secrets engine](https://developer.hashicorp.com/vault/docs/secrets/rabbitmq) for RabbitMQ.Client.
 
 The database secrets engine is the standard way to stop shipping a fixed database password: the vault rotates a static
 role's password on a schedule, or creates a short-lived login for every lease of a dynamic role. The app then has to
@@ -32,6 +33,12 @@ These packages keep up for you:
 - **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`, or
   any driver's SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes the next read go to the vault,
   and the open (or MongoDB operation) is retried once with the fresh login.
+- **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`,
+  RabbitMQ `ACCESS_REFUSED`, or any driver's SQLSTATE `28000`), after a rotation made by hand or a revoked lease, makes
+  the next read go to the vault, and the open (or MongoDB or RabbitMQ operation) is retried once with the fresh login.
+- **RabbitMQ users** (`GET {mount}/creds/{role}` on the RabbitMQ secrets engine): one connection per user, the lease
+  renewed in the background, and a new user's connection opened before the old lease ends; the old connection is
+  drained, closed and its user revoked.
 - **Token, AppRole and Kubernetes** auth, tokens renewed before they expire.
 - Plain `HttpClient` and source-generated `System.Text.Json`: no Vault SDK dependency, Vault and OpenBao alike. Time
   comes from an injected `TimeProvider`; logs go to `ILogger` and never hold a password, token or secret ID.
@@ -50,6 +57,7 @@ A generic core works with any ADO.NET driver; provider packages override it with
 | [`MasonLab.Vault.Database.Oracle`](https://www.nuget.org/packages/MasonLab.Vault.Database.Oracle) | Oracle with Oracle.ManagedDataAccess.Core | `ORA-01017` as the rejected login, `OracleConnection.ClearPool` for replaced logins. |
 | [`MasonLab.Vault.Database.MongoDB`](https://www.nuget.org/packages/MasonLab.Vault.Database.MongoDB) | MongoDB with MongoDB.Driver | `VaultMongoClient`: one `MongoClient` per login (the driver has no password callback), a new client when the login changes, the old one disposed after a drain time, `ExecuteAsync` with one retry on a rejected login, `AddVaultMongoClient`. |
 | [`MasonLab.Vault.Database.MongoDB.EntityFrameworkCore`](https://www.nuget.org/packages/MasonLab.Vault.Database.MongoDB.EntityFrameworkCore) | The MongoDB EF Core provider | `UseVaultMongoDB(...)`: the current login's client per context, one EF Core internal service provider per holder so rotations do not pile them up. |
+| [`MasonLab.Vault.RabbitMQ`](https://www.nuget.org/packages/MasonLab.Vault.RabbitMQ) | RabbitMQ with RabbitMQ.Client 7, from the RabbitMQ secrets engine | `VaultRabbitMQConnection`: one connection per vault user (RabbitMQ.Client reads credentials only at a handshake), a new connection for a new user with `ConnectionOpened` to move consumers, the old one drained, closed and revoked, `ExecuteAsync` with one retry on `ACCESS_REFUSED` or a deleted user, `AddVaultRabbitMQ`; `VaultRabbitMQCredentialsProvider` for any `ConnectionFactory`. Not a database, hence not `MasonLab.Vault.Database.*`; it builds on the same core. |
 
 SQLite has no database logins, so there is nothing for the vault to issue: no package, and none needed. Any other
 driver (MySql.Data, Snowflake, ClickHouse, …) works with the core and `DbDriverHooks`.
@@ -61,6 +69,7 @@ dotnet add package MasonLab.Vault.Database.SqlClient            # or .Npgsql, .M
 dotnet add package MasonLab.Vault.Database.EntityFrameworkCore  # with EF Core
 dotnet add package MasonLab.Vault.Database.MongoDB              # MongoDB
 dotnet add package MasonLab.Vault.Database.MongoDB.EntityFrameworkCore  # MongoDB with EF Core
+dotnet add package MasonLab.Vault.RabbitMQ                      # RabbitMQ
 ```
 
 Targets .NET 10 and 11 (works on any later version). The EF Core packages follow EF Core's majors: EF Core 10 on .NET
@@ -150,6 +159,41 @@ With EF Core, `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` adds `UseVau
 [Use MongoDB](https://github.com/masonlab-one/vault/blob/main/docs/flows/mongodb.md) for why `IMongoClient` is not
 registered, the drain time, and the EF Core details.
 
+### With RabbitMQ
+
+```csharp
+using MasonLab.Vault.Database.Domain;
+using MasonLab.Vault.RabbitMQ;
+
+builder.Services.AddVaultRabbitMQ(
+    "amqps://rabbit.internal:5671/orders", // no user name or password: they come from the vault
+    options =>
+    {
+        options.Address = new Uri("https://vault.internal:8200");
+        options.Role = "orders-app";            // Mount rabbitmq and a dynamic role by default
+        options.AuthMethod = VaultAuthMethod.Kubernetes;
+        options.KubernetesRole = "orders";
+    },
+    connection => connection.ConnectionOpened = StartConsumersAsync); // runs on each new user's connection
+
+// Inject VaultRabbitMQConnection and read the connection per unit of work.
+public sealed class OrderEvents(VaultRabbitMQConnection rabbit)
+{
+    public Task PublishAsync(ReadOnlyMemory<byte> body, CancellationToken ct) =>
+        rabbit.ExecuteAsync(async (connection, token) =>
+        {
+            await using var channel = await connection.CreateChannelAsync(cancellationToken: token);
+            await channel.BasicPublishAsync("orders", "created", body, token);
+        }, ct);
+}
+```
+
+`AddVaultRabbitMQ` reads the `VaultDatabaseOptions` named `VaultRabbitMQ`, so a database login and a RabbitMQ user can
+be registered side by side. RabbitMQ closes a deleted user's connections at once, so the old user is revoked only after
+its connection is drained and closed. See
+[Use RabbitMQ](https://github.com/masonlab-one/vault/blob/main/docs/flows/rabbitmq.md) for the design, the credentials
+provider for factories built elsewhere (Aspire's client integration), and the vault set-up.
+
 ### Any other ADO.NET driver
 
 ```csharp
@@ -183,13 +227,14 @@ Full guides, one page per flow with diagrams, the API reference and troubleshoot
 
 ## Compatibility
 
-| Database | Package | Tested against |
+| Server | Package | Tested against |
 | --- | --- | --- |
 | PostgreSQL 17 | Npgsql, core (generic), EF Core (Npgsql provider) | OpenBao 2.7 and HashiCorp Vault 2.2 |
 | SQL Server 2022 | SqlClient, EF Core (SQL Server provider) | HashiCorp Vault 2.2 (OpenBao ships no SQL Server plugin) |
 | MySQL 8.4 | MySqlConnector, EF Core (MySql.EntityFrameworkCore, .NET 10 only) | OpenBao 2.7 and HashiCorp Vault 2.2 |
 | Oracle Database 23ai Free | Oracle, EF Core (Oracle provider) | The vault HTTP API simulated in the test suite, against a real Oracle database: neither vault image ships the Oracle plugin, which needs Oracle Instant Client |
 | MongoDB 8 | MongoDB, MongoDB.EntityFrameworkCore | HashiCorp Vault 2.2 (OpenBao ships no MongoDB plugin) |
+| RabbitMQ 4 (management plugin) | RabbitMQ (RabbitMQ.Client 7.3) | OpenBao 2.7 and HashiCorp Vault 2.2 (RabbitMQ secrets engine) |
 
 All on .NET 10 and 11.
 

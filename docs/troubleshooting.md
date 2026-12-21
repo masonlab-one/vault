@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-_Step 12 of 12 in the [reading order](README.md#reading-order)._
+_Step 13 of 13 in the [reading order](README.md#reading-order)._
 
 Fixes for the errors people hit first, and answers to common questions.
 
@@ -76,6 +76,27 @@ different values for an option EF Core keeps per internal service provider (`Ena
 `EnableDetailedErrors`): make them agree, or give one of them its own internal provider with
 `UseInternalServiceProvider`.
 
+### RabbitMQ: `AlreadyClosedException` with `320 CONNECTION_FORCED - user '…' is deleted`
+
+The vault deleted the connection's user: its lease was revoked, or it ended because nothing renewed it. RabbitMQ
+closes a deleted user's connections at once. The holder has marked the login rejected, and the next
+`GetConnectionAsync` opens a connection with a fresh user; run the work through `ExecuteAsync` to have it retried. If
+it happens at every max TTL, `RetiredConnectionDrainTime` is longer than the time a re-issued lease has left: shorten
+it, or raise the max TTL. With `VaultRabbitMQCredentialsProvider` on its own, it is expected once per max TTL;
+automatic recovery reconnects.
+
+### RabbitMQ: `ACCESS_REFUSED - Login was refused using authentication mechanism PLAIN`
+
+The user is gone or never existed on this broker. The holder reads a fresh user and opens once more; when that is
+refused too, check that the engine's `config/connection` points at the broker the app connects to (a cluster shares
+its users, separate brokers do not). In automatic recovery, call `Watch(connection)` on the credentials provider, or
+recovery keeps retrying the dead user.
+
+### RabbitMQ: `Feature transient_nonexcl_queues is deprecated`
+
+Not this package: RabbitMQ 4 refuses non-durable queues that are not exclusive. Declare shared queues durable (or as
+quorum queues), and per-connection queues exclusive.
+
 ### Revocation warnings after a dynamic login is replaced
 
 Add `update` on `sys/leases/revoke` to the policy, or set `RevokeRetiredLeases = false` to let the vault drop old
@@ -88,7 +109,14 @@ logins at their max TTL.
 Yes. The test suite runs PostgreSQL 17 and MySQL 8.4 against both in dev mode. SQL Server 2022 runs against HashiCorp
 Vault, because OpenBao ships no SQL Server plugin. Oracle's plugin ships in neither image (it needs Oracle Instant
 Client), so the Oracle tests run against a real Oracle database with the vault's HTTP API simulated in process. MongoDB
-8 runs against HashiCorp Vault only: OpenBao ships no MongoDB plugin.
+8 runs against HashiCorp Vault only: OpenBao ships no MongoDB plugin. RabbitMQ 4 runs against both: each ships the
+RabbitMQ secrets engine.
+
+### Why is the RabbitMQ package not called `MasonLab.Vault.Database.RabbitMQ`?
+
+RabbitMQ is not a database, and its users come from the vault's RabbitMQ secrets engine, not the database secrets
+engine. The package still depends on `MasonLab.Vault.Database`, the core shared by all the packages, for sign-in, leases
+and retirement, and ships with the same version.
 
 ### Is there a SQLite package?
 

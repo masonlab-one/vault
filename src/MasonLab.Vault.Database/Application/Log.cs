@@ -56,4 +56,7 @@ internal static partial class Log
 
     [LoggerMessage(17, LogLevel.Warning, "Cleaning up the retired database login {Username} failed: {Reason}")]
     public static partial void CleanupFailed(ILogger logger, string username, string reason);
+
+    [LoggerMessage(18, LogLevel.Warning, "Keeping the database login fresh failed, trying again in {Delay}: {Reason}")]
+    public static partial void KeepFreshFailed(ILogger logger, TimeSpan delay, string reason);
 }

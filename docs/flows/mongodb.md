@@ -1,6 +1,6 @@
 # Use MongoDB
 
-_Step 5 of 12 in the [reading order](../README.md#reading-order)._
+_Step 5 of 13 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.Database.MongoDB` gives the MongoDB C# driver rotating logins from HashiCorp Vault's
 `mongodb-database-plugin`, for static and dynamic roles. `MasonLab.Vault.Database.MongoDB.EntityFrameworkCore` adds the
@@ -198,4 +198,4 @@ OpenBao ships no MongoDB plugin (its 2.7 image has none), so this package is tes
 <!-- nav -->
 - Previous: [Use EF Core](entity-framework-core.md)
 - [Documentation home](../README.md)
-- Next: [Sign in to the vault](sign-in.md)
+- Next: [Use RabbitMQ](rabbitmq.md)

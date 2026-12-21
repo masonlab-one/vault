@@ -1,6 +1,6 @@
 # Recover from a rejected login
 
-_Step 10 of 12 in the [reading order](../README.md#reading-order)._
+_Step 11 of 13 in the [reading order](../README.md#reading-order)._
 
 What happens when the database refuses the login: the cached password was rotated by hand, a dynamic lease was revoked
 early, or the vault rotated before the cache noticed.
@@ -15,6 +15,7 @@ early, or the vault rotated before the cache noticed.
 | MySqlConnector | `MySqlException` with error `1045` (`AccessDenied`) |
 | Oracle | `OracleException` with number `1017` (`ORA-01017`) |
 | MongoDB | `MongoAuthenticationException`, server error `18`, or error `13` with `requires authentication` (see [Use MongoDB](mongodb.md)) |
+| RabbitMQ | `AuthenticationFailureException` (`403 ACCESS_REFUSED`), or a connection closed with `320` because its user was deleted (see [Use RabbitMQ](rabbitmq.md)) |
 | Your own | `DbDriverHooks.IsAuthenticationFailure` |
 
 ## The signals
@@ -28,6 +29,8 @@ early, or the vault rotated before the cache noticed.
    it named. That open still fails; the next one reads a fresh login.
 3. **MongoDB**: `VaultMongoClient.ExecuteAsync` works like signal 1, and every client it builds listens to the driver's
    connection and command failure events like signal 2. See [Use MongoDB](mongodb.md).
+4. **RabbitMQ**: `VaultRabbitMQConnection` retries a refused open and `ExecuteAsync` like signal 1, and every
+   connection it opens listens to its shutdown and recovery-error events like signal 2. See [Use RabbitMQ](rabbitmq.md).
 
 ## Flow
 
