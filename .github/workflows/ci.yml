@@ -7,8 +7,9 @@ jobs:
   dotnet:
     runs-on: ubuntu-latest
     env:
-      # Integration tests start PostgreSQL 17, SQL Server 2022, MySQL 8.4, Oracle 23ai Free, MongoDB 8, RabbitMQ 4 and Redis 8
-      # beside a dev-mode vault in Docker; with CI=true a missing Docker or container fails them instead of skipping.
+      # Integration tests start PostgreSQL 19, SQL Server 2025, MySQL 9.7, Oracle Database Free, MongoDB 9, RabbitMQ 4 and
+      # Redis 8 beside a dev-mode vault in Docker, then the SQL and MongoDB ones again on the oldest supported releases
+      # (PostgreSQL 17, SQL Server 2022, MySQL 8.4, MongoDB 8); with CI=true a missing Docker or container fails them.
       CI: true
     steps:
       - uses: actions/checkout@v7
@@ -23,8 +24,9 @@ jobs:
             11.0.x
       - name: Pull database and vault images
         run: |
-          for image in postgres:17 mcr.microsoft.com/mssql/server:2022-latest mysql:8.4 gvenzl/oracle-free:23-slim mongo:8 \
-                       rabbitmq:4-management redis:8 openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
+          for image in postgres:19 postgres:17 mcr.microsoft.com/mssql/server:2025-latest mcr.microsoft.com/mssql/server:2022-latest \
+                       mysql:9.7 mysql:8.4 mongo:9.0 mongo:8 gvenzl/oracle-free:23-slim rabbitmq:4-management redis:8 \
+                       openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
             docker pull -q "$image" &
           done
           wait
@@ -45,6 +47,18 @@ jobs:
           done
           dotnet test --project tests/MasonLab.Vault.Database.EntityFrameworkCore.Tests -c Release --no-build \
             --filter-class "*.EfPostgresTests" --filter-class "*.EfMySqlTests"
+      - name: Integration tests on the oldest supported database releases
+        env:
+          POSTGRES_IMAGE: postgres:17
+          SQLSERVER_IMAGE: mcr.microsoft.com/mssql/server:2022-latest
+          MYSQL_IMAGE: mysql:8.4
+          MONGODB_IMAGE: mongo:8
+        run: |
+          for project in MasonLab.Vault.Database.Tests MasonLab.Vault.Database.Npgsql.Tests MasonLab.Vault.Database.SqlClient.Tests \
+                         MasonLab.Vault.Database.MySqlConnector.Tests MasonLab.Vault.Database.EntityFrameworkCore.Tests \
+                         MasonLab.Vault.Database.MongoDB.Tests MasonLab.Vault.Database.MongoDB.EntityFrameworkCore.Tests; do
+            dotnet test --project "tests/$project" -c Release --no-build --filter-namespace "*.Integration"
+          done
       - run: dotnet format --verify-no-changes
       - run: dotnet pack -c Release -o artifacts
       - uses: actions/upload-artifact@v7
@@ -54,8 +68,8 @@ jobs:
   python:
     runs-on: ubuntu-latest
     env:
-      # Integration tests start PostgreSQL 17 and MySQL 8.4 beside dev-mode OpenBao and HashiCorp Vault in Docker; with
-      # CI=true a missing Docker fails them instead of skipping.
+      # Integration tests start PostgreSQL 19 and MySQL 9.7 (17 and 8.4 in the lowest-dependency run) beside dev-mode
+      # OpenBao and HashiCorp Vault in Docker; with CI=true a missing Docker fails them instead of skipping.
       CI: true
       UV_PYTHON_DOWNLOADS: automatic
     defaults:
@@ -75,7 +89,7 @@ jobs:
           cache-dependency-glob: python/uv.lock
       - name: Pull database and vault images
         run: |
-          for image in postgres:17 mysql:8.4 openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
+          for image in postgres:19 postgres:17 mysql:9.7 mysql:8.4 openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
             docker pull -q "$image" &
           done
           wait
@@ -91,8 +105,12 @@ jobs:
       # psycopg, asyncpg, PyMySQL and aiomysql, on the newest Python with the locked (newest) dependencies...
       - name: Test (Python 3.14, locked dependencies)
         run: uv run pytest
-      # ...and on the oldest supported Python with the oldest allowed SQLAlchemy and httpx.
-      - name: Test (Python 3.11, lowest direct dependencies)
+      # ...and on the oldest supported Python with the oldest allowed SQLAlchemy and httpx, against the oldest supported
+      # database releases.
+      - name: Test (Python 3.11, lowest direct dependencies, PostgreSQL 17 and MySQL 8.4)
+        env:
+          POSTGRES_IMAGE: postgres:17
+          MYSQL_IMAGE: mysql:8.4
         run: |
           uv venv --python 3.11 ../.venv-lowest
           VIRTUAL_ENV=../.venv-lowest uv pip install --resolution lowest-direct -e . --group dev

@@ -12,7 +12,7 @@ using Testcontainers.MongoDb;
 namespace MasonLab.Vault.Database.Testing;
 
 /// <summary>
-/// MongoDB 8 with authentication and HashiCorp Vault's mongodb-database-plugin on one Docker network, with the database
+/// MongoDB (DatabaseImages.MongoDB) with authentication and HashiCorp Vault's mongodb-database-plugin on one Docker network, with the database
 /// secrets engine, a dynamic role and AppRole auth set up. OpenBao ships no MongoDB plugin, so this fixture always runs
 /// HashiCorp Vault (VAULT_IMAGE when it names a hashicorp/vault image). Without Docker the tests skip locally and fail
 /// when CI=true.
@@ -131,7 +131,7 @@ public sealed class MongoVaultFixture : IAsyncLifetime
     {
         network = new NetworkBuilder().Build();
         await network.CreateAsync();
-        mongo = new MongoDbBuilder("mongo:8")
+        mongo = new MongoDbBuilder(DatabaseImages.MongoDB)
             .WithNetwork(network)
             .WithNetworkAliases(DatabaseAlias)
             .WithUsername(RootUser)

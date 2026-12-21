@@ -36,14 +36,17 @@ You need the .NET 11 SDK (it builds the .NET 10 target too) and Docker for the i
 dotnet test --max-parallel-test-modules 2
 ```
 
-The integration tests start PostgreSQL 17, SQL Server 2022, MySQL 8.4, Oracle Database 23ai Free, MongoDB 8, RabbitMQ 4
-(with the management plugin) and Redis 8 (with ACLs), each beside a dev-mode vault (OpenBao by default). SQL Server and
-MongoDB always run HashiCorp Vault, because OpenBao ships no SQL Server or MongoDB plugin; Oracle runs against the vault
-HTTP API simulated in the test suite, because neither vault image ships the Oracle plugin. RabbitMQ runs the vault's
-RabbitMQ secrets engine and Redis the `redis-database-plugin`, which both images ship. Limiting parallel test modules
-keeps memory in check. Without Docker the
-integration tests are skipped locally; with `CI=true` they fail instead. To run them against HashiCorp Vault instead of
-OpenBao, set `VAULT_IMAGE=hashicorp/vault:<version>`.
+The integration tests start PostgreSQL 19, SQL Server 2025, MySQL 9.7, Oracle AI Database 26ai Free, MongoDB 9, RabbitMQ
+4 (with the management plugin) and Redis 8 (with ACLs), each beside a dev-mode vault (OpenBao by default). SQL Server
+and MongoDB always run HashiCorp Vault, because OpenBao ships no SQL Server or MongoDB plugin; Oracle runs against the
+vault HTTP API simulated in the test suite, because neither vault image ships the Oracle plugin. RabbitMQ runs the
+vault's RabbitMQ secrets engine and Redis the `redis-database-plugin`, which both images ship. Limiting parallel test
+modules keeps memory in check. Without Docker the integration tests are skipped locally; with `CI=true` they fail
+instead. To run them against HashiCorp Vault instead of OpenBao, set `VAULT_IMAGE=hashicorp/vault:<version>`.
+
+CI runs the SQL and MongoDB integration tests a second time on the oldest supported releases. To do the same, set
+`POSTGRES_IMAGE=postgres:17`, `SQLSERVER_IMAGE=mcr.microsoft.com/mssql/server:2022-latest`, `MYSQL_IMAGE=mysql:8.4` and
+`MONGODB_IMAGE=mongo:8` (the Python tests read `POSTGRES_IMAGE` and `MYSQL_IMAGE` too).
 
 The build treats warnings as errors, and `dotnet format --verify-no-changes` must be clean.
 
@@ -59,7 +62,7 @@ The PyPI package `masonlab-vault-sqlalchemy` lives in `python/`. The same rules 
    (`_lifecycle.py`), so `VaultDatabaseCredentialProvider` and `AsyncVaultDatabaseCredentialProvider` stay alike, with
    a test for each.
 4. **Tests.** Unit tests use the in-process fake vault and `FakeClock` in `tests/fakes.py`; integration tests start
-   PostgreSQL 17, MySQL 8.4, OpenBao 2.7.4 and HashiCorp Vault 2.2.2 with the `docker` command and run every scenario
+   PostgreSQL 19, MySQL 9.7, OpenBao 2.7.4 and HashiCorp Vault 2.2.2 with the `docker` command and run every scenario
    for psycopg, asyncpg, PyMySQL and aiomysql against both vaults.
 5. **Changelog.** Add a line under `[Unreleased]` in `python/CHANGELOG.md`.
 

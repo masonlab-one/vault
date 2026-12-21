@@ -5,7 +5,7 @@ using Testcontainers.PostgreSql;
 
 namespace MasonLab.Vault.Database.Testing;
 
-/// <summary>PostgreSQL 17 with the vault's postgresql-database-plugin.</summary>
+/// <summary>PostgreSQL (DatabaseImages.Postgres) with the vault's postgresql-database-plugin.</summary>
 public sealed class PostgresVaultFixture : VaultDatabaseFixture
 {
     private const string SuperPassword = "postgres-super";
@@ -28,7 +28,7 @@ public sealed class PostgresVaultFixture : VaultDatabaseFixture
 
     protected override async Task<string> StartDatabaseAsync(INetwork network)
     {
-        postgres = new PostgreSqlBuilder("postgres:17")
+        postgres = new PostgreSqlBuilder(DatabaseImages.Postgres)
             .WithNetwork(network)
             .WithNetworkAliases(DatabaseAlias)
             .WithPassword(SuperPassword)
