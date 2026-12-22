@@ -1,6 +1,6 @@
 # Use a static role
 
-_Step 10 of 15 in the [reading order](../README.md#reading-order)._
+_Step 11 of 16 in the [reading order](../README.md#reading-order)._
 
 A static role is one database login whose password the vault rotates. The user name never changes; only the password
 is read again.

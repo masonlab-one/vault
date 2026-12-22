@@ -65,6 +65,64 @@ jobs:
         with:
           name: packages
           path: artifacts/*nupkg
+  node:
+    runs-on: ubuntu-latest
+    env:
+      # Integration tests start PostgreSQL 19 and MySQL 9.7 (17 and 8.4 in the lowest-driver run) beside dev-mode OpenBao
+      # and HashiCorp Vault in Docker; with CI=true a missing Docker fails them instead of skipping.
+      CI: true
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package links point at the docs site
+        run: |
+          grep -q '"homepage": "https://docs.masonlab.one/packages/vault/"' package.json || { echo "::error::homepage in node/package.json must be https://docs.masonlab.one/packages/vault/"; exit 1; }
+          grep -qF "https://docs.masonlab.one/packages/vault/" README.md || { echo "::error::node/README.md must link https://docs.masonlab.one/packages/vault/"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: node/package-lock.json
+      - name: Pull database and vault images
+        run: |
+          for image in postgres:19 postgres:17 mysql:9.7 mysql:8.4 openbao/openbao:2.7.4 hashicorp/vault:2.2.2; do
+            docker pull -q "$image" &
+          done
+          wait
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      # Unit tests with a fake vault, and integration tests against OpenBao 2.7.4 and HashiCorp Vault 2.2.2 through real
+      # pg and mysql2 pools, with the locked (newest) drivers and the newest database releases...
+      - run: npm test
+      # ...and with the oldest supported drivers against the oldest supported database releases.
+      - name: Test (pg 8.13, mysql2 3.11, PostgreSQL 17 and MySQL 8.4)
+        env:
+          POSTGRES_IMAGE: postgres:17
+          MYSQL_IMAGE: mysql:8.4
+        run: |
+          npm install --no-save --no-audit --no-fund pg@8.13.0 mysql2@3.11.0
+          node -p "'pg ' + require('pg/package.json').version + ', mysql2 ' + require('mysql2/package.json').version"
+          npm test
+          npm ci
+      - run: npm run build
+      - run: npm run api
+      - run: npm run lint:package
+      - run: mkdir -p artifacts && npm pack --pack-destination artifacts
+      - name: The packed package installs and loads
+        run: |
+          consumer="$RUNNER_TEMP/consumer"
+          mkdir -p "$consumer" && (cd "$consumer" && npm init -y > /dev/null && npm install --no-audit --no-fund "$GITHUB_WORKSPACE"/node/artifacts/*.tgz pg mysql2)
+          (cd "$consumer" && node --input-type=module -e "import('@masonlab/vault').then(() => import('@masonlab/vault/pg')).then(() => import('@masonlab/vault/mysql2')).then(() => console.log('loaded'))")
+          (cd "$consumer" && node -e "require('@masonlab/vault'); console.log('require works')")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: node/artifacts/*.tgz
+
   python:
     runs-on: ubuntu-latest
     env:

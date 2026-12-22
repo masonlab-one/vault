@@ -1,0 +1,6 @@
+@masonlab/vault
+Copyright (c) 2026 MasonLab
+
+The package has no runtime dependencies. pg and mysql2 are optional peer dependencies that you install yourself.
+
+The MasonLab name and logo are not licensed under the project's licences.

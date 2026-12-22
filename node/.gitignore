@@ -1,0 +1,11 @@
+node_modules/
+dist/
+temp/
+artifacts/
+coverage/
+*.tgz
+test-results/
+playwright-report/
+# Copied from the repository root by `npm pack` (scripts/copy-licences.mjs).
+/LICENSE-MIT
+/LICENSE-APACHE

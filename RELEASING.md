@@ -99,3 +99,54 @@ the first `py-v*` tag, once:
 - The `pypi` environment needs a maintainer's approval before anything is uploaded.
 - A file on PyPI can never be replaced, even after a release is deleted. Fix a bad release with a new version (or yank
   it on PyPI).
+
+## Node.js (npm)
+
+`@masonlab/vault` in `node/` has its own version and is released on its own, from tags `npm-v<version>`
+(`npm-v0.1.0`). The .NET workflow listens to `v*` tags and the Python one to `py-v*`, so an npm tag publishes nothing
+else. Publishing uses npm trusted publishing: no token is stored anywhere, and every version carries a provenance
+statement.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Maintainer
+    participant GH as GitHub
+    participant RW as release-npm workflow
+    participant NPM as npmjs.com
+
+    M->>GH: Create release with tag npm-vX.Y.Z on main
+    GH->>RW: push tag npm-v*
+    RW->>RW: verify: tag on main, tag equals node/package.json version, CHANGELOG has it, lint, tests, API report
+    RW-->>M: Waits for "npm" environment approval
+    M->>RW: Approve
+    RW->>NPM: npm publish --provenance trades the GitHub OIDC token for a short-lived token
+```
+
+### Before tagging an npm release
+
+1. Set `version` in `node/package.json` (and run `npm install` in `node/` to update the lock file).
+2. In `node/CHANGELOG.md`, rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD` and add a fresh `[Unreleased]`.
+3. Merge that change to `main`, then create a GitHub release with the tag `npm-vX.Y.Z` on `main` (mark a release
+   candidate as a pre-release; it goes to the `next` dist-tag).
+
+### First release: create the package and its trusted publisher
+
+npm only accepts a trusted publisher for a package that exists. Before the first `npm-v*` tag, once:
+
+1. From a machine signed in to npm as an owner of the `@masonlab` scope, publish a placeholder: in an empty folder,
+   `npm init --scope=@masonlab -y`, set `"name": "@masonlab/vault"` and `"version": "0.0.0"`, then
+   `npm publish --access public`.
+2. On <https://www.npmjs.com/package/@masonlab/vault/access>, under **Trusted Publisher**, choose **GitHub Actions** and
+   fill in: **Organization or user** `masonlab-one`, **Repository** `vault`, **Workflow filename** `release-npm.yml`,
+   **Environment name** `npm`. Allow `npm publish`.
+3. In GitHub, **Settings** > **Environments** > **New environment** `npm`: add the maintainers as required reviewers
+   and, under deployment branches and tags, allow only tags matching `npm-v*`.
+4. Add the `node` check to the required status checks of the `main` ruleset, beside `dotnet` and `python`.
+
+### npm guards
+
+- The `verify` job refuses a tag that is not on `main`, or whose version differs from `node/package.json`.
+- The `npm` environment needs a maintainer's approval before anything is published.
+- A version on npm can never be republished, even after it is unpublished. Fix a bad release with a new version (or
+  deprecate it).

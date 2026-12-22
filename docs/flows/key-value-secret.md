@@ -1,6 +1,6 @@
 # Use a key-value secret
 
-_Step 12 of 15 in the [reading order](../README.md#reading-order)._
+_Step 13 of 16 in the [reading order](../README.md#reading-order)._
 
 Some vaults cannot reach the database: another network, another team, or a managed database whose admin login the vault
 may not hold. Then the database secrets engine cannot rotate anything, and the login is kept in a KV version 2 secret

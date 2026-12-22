@@ -1,6 +1,6 @@
 # Use Python and SQLAlchemy
 
-_Step 8 of 15 in the [reading order](../README.md#reading-order)._
+_Step 8 of 16 in the [reading order](../README.md#reading-order)._
 
 `masonlab-vault-sqlalchemy` brings the same behaviour to Python: SQLAlchemy 2 engines, synchronous and asyncio, sign
 in with a login from the vault's database secrets engine and keep working when the vault rotates or replaces it. It
@@ -143,4 +143,4 @@ SQLSTATE when a connect fails, so for psycopg and psycopg2 the server's English 
 <!-- nav -->
 - Previous: [Use Redis](redis.md)
 - [Documentation home](../README.md)
-- Next: [Sign in to the vault](sign-in.md)
+- Next: [Use Node.js](node.md)

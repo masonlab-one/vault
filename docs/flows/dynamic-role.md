@@ -1,6 +1,6 @@
 # Use a dynamic role
 
-_Step 11 of 15 in the [reading order](../README.md#reading-order)._
+_Step 12 of 16 in the [reading order](../README.md#reading-order)._
 
 A dynamic role gives each lease its own database login, and the vault drops that login when the lease ends. The user
 name changes with every new lease.

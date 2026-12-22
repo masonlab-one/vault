@@ -236,6 +236,14 @@ SQLAlchemy 2 engines, synchronous and asyncio (`pip install masonlab-vault-sqlal
 [its README](https://github.com/masonlab-one/vault/blob/main/python/README.md) and
 [Use Python and SQLAlchemy](https://github.com/masonlab-one/vault/blob/main/docs/flows/python-sqlalchemy.md).
 
+## Node.js
+
+[`@masonlab/vault`](https://www.npmjs.com/package/@masonlab/vault) brings the same behaviour to node-postgres and
+mysql2 pools, and to Prisma, Drizzle and Kysely on top of them (`npm install @masonlab/vault`). It lives in
+[node/](https://github.com/masonlab-one/vault/tree/main/node) and has its own version and changelog; see
+[its README](https://github.com/masonlab-one/vault/blob/main/node/README.md) and
+[Use Node.js](https://github.com/masonlab-one/vault/blob/main/docs/flows/node.md).
+
 ## How the login stays fresh
 
 | Role | Read | Refreshed | When the database rejects the login |

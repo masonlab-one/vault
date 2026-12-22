@@ -46,7 +46,7 @@ instead. To run them against HashiCorp Vault instead of OpenBao, set `VAULT_IMAG
 
 CI runs the SQL and MongoDB integration tests a second time on the oldest supported releases. To do the same, set
 `POSTGRES_IMAGE=postgres:17`, `SQLSERVER_IMAGE=mcr.microsoft.com/mssql/server:2022-latest`, `MYSQL_IMAGE=mysql:8.4` and
-`MONGODB_IMAGE=mongo:8` (the Python tests read `POSTGRES_IMAGE` and `MYSQL_IMAGE` too).
+`MONGODB_IMAGE=mongo:8` (the Python and Node.js tests read `POSTGRES_IMAGE` and `MYSQL_IMAGE` too).
 
 The build treats warnings as errors, and `dotnet format --verify-no-changes` must be clean.
 
@@ -78,7 +78,35 @@ uv run pytest
 Without Docker the integration tests are skipped locally; with `CI=true` they fail instead. CI also runs the suite on
 Python 3.11 with the lowest allowed SQLAlchemy and httpx (`uv pip install --resolution lowest-direct`).
 
+## Node.js
+
+The npm package `@masonlab/vault` lives in `node/`. The same rules apply, in TypeScript terms:
+
+1. **No runtime dependencies.** The vault is reached with the built-in `fetch`; `pg` and `mysql2` are optional peer
+   dependencies. Open an issue before adding a dependency.
+2. **One exported unit per file**, the file named after it in kebab case, re-exported from a `public-api.ts` per entry
+   point (`.`, `./pg`, `./mysql2`); `test/unit/file-shape.spec.ts` checks it. ESLint runs the strict type-checked
+   rules, and `npm run api` keeps the API reports in `node/etc/` in step.
+3. **Same behaviour as the other packages.** The login state and refresh steps in `credential-lifecycle.ts` follow the
+   .NET and Python ones; a change there goes into all three.
+4. **Tests.** Unit tests use the fake vault and `FakeClock` in `test/unit/fakes.ts`; integration tests start
+   PostgreSQL 19, MySQL 9.7, OpenBao 2.7.4 and HashiCorp Vault 2.2.2 with the `docker` command and run every scenario
+   through real pg and mysql2 pools against both vaults.
+5. **Changelog.** Add a line under `[Unreleased]` in `node/CHANGELOG.md`.
+
+You need Node.js 22.17 or later and Docker:
+
+```sh
+cd node
+npm ci
+npm run format:check && npm run lint && npm run typecheck
+npm test
+```
+
+Without Docker the integration tests are skipped locally; with `CI=true` they fail instead. CI also runs the suite with
+the oldest supported drivers (pg 8.13, mysql2 3.11) against PostgreSQL 17 and MySQL 8.4.
+
 ## Releasing (maintainers)
 
 The full release flow, with the checks each step runs, is in
-[RELEASING.md](https://github.com/masonlab-one/vault/blob/main/RELEASING.md), with a section for the PyPI package.
+[RELEASING.md](https://github.com/masonlab-one/vault/blob/main/RELEASING.md), with sections for the PyPI and npm packages.

@@ -1,6 +1,6 @@
 # Use RabbitMQ
 
-_Step 6 of 15 in the [reading order](../README.md#reading-order)._
+_Step 6 of 16 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.RabbitMQ` gives RabbitMQ.Client 7 the users of the vault's
 [RabbitMQ secrets engine](https://developer.hashicorp.com/vault/docs/secrets/rabbitmq), on HashiCorp Vault and OpenBao

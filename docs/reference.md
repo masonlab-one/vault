@@ -1,6 +1,6 @@
 # API reference
 
-_Step 14 of 15 in the [reading order](README.md#reading-order)._
+_Step 15 of 16 in the [reading order](README.md#reading-order)._
 
 Every public type in the packages, the options they read, and the behaviour you can rely on. The core's namespaces
 follow its layers: `MasonLab.Vault.Database.Domain` (values), `MasonLab.Vault.Database.Application` (options and driver
