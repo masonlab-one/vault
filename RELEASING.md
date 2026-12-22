@@ -20,10 +20,10 @@ sequenceDiagram
     M->>GH: Squash-merge
     M->>GH: Create release with tag vX.Y.Z on main
     GH->>RW: push tag v*
-    RW->>RW: Fail unless the tag is on main
+    RW->>RW: Fail unless the tag is on main and CHANGELOG.md has the version
+    RW->>RW: dotnet test, then dotnet pack -p:Version=X.Y.Z (all ten packages)
     RW-->>M: Waits for "nuget" environment approval
     M->>RW: Approve
-    RW->>RW: dotnet test, then dotnet pack -p:Version=X.Y.Z (all ten packages)
     RW->>NG: NuGet/login trades the GitHub OIDC token for a 1-hour key
     RW->>NG: dotnet nuget push (skip duplicates)
 ```
@@ -38,7 +38,7 @@ sequenceDiagram
 ## Guards
 
 - `main` is protected: no force-push, no deletion, pull request and the `dotnet` check required.
-- The release job refuses tags that are not on `main`.
+- The release workflow refuses tags that are not on `main` or have no section in `CHANGELOG.md`.
 - The `nuget` environment needs a maintainer's approval before anything is published.
 - A version on nuget.org cannot be deleted, only unlisted. Use a new version to fix a bad release.
 - All packages share one version and are published together, so a provider package never runs on a core it was not
