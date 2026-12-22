@@ -1,0 +1,73 @@
+name: release-npm
+# Publishes @masonlab/vault from node/ when a tag npm-v<version> (npm-v0.1.0, npm-v1.2.0-rc.1) is pushed on main. The
+# .NET release workflow listens to v* tags and the Python one to py-v*, which never match npm-v*.
+# Uses npm trusted publishing: no token is stored; npm trades the job's GitHub OIDC token for a short-lived one and
+# attaches a provenance statement that links the package to this run.
+on:
+  push:
+    tags: ['npm-v[0-9]+.[0-9]+.[0-9]+*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tag must be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Tag must match the package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          test "npm-v$version" = "$GITHUB_REF_NAME" || { echo "::error::Tag $GITHUB_REF_NAME does not match node/package.json version $version"; exit 1; }
+      - name: Changelog must have the version
+        run: grep -qE "^## \[${GITHUB_REF_NAME#npm-v}\]" CHANGELOG.md || { echo "::error::node/CHANGELOG.md has no section for ${GITHUB_REF_NAME#npm-v}"; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run api
+      - run: npm run lint:package
+
+  npm:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@masonlab/vault
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v7
+      # No registry-url here: setup-node would then write an .npmrc that expects NODE_AUTH_TOKEN, which gets in the way
+      # of trusted publishing.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: npm must support trusted publishing (11.5.1 or later)
+        run: |
+          npm --version
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) process.exit(1)" "$(npm --version)"
+      - run: npm ci
+      - run: npm run build
+      - name: Publish to npm
+        run: |
+          # A pre-release (1.2.0-rc.1) goes to the "next" dist-tag, so `npm install` keeps giving the latest release.
+          case "$GITHUB_REF_NAME" in
+            *-*-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm publish --tag "$tag" --provenance --access public

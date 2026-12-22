@@ -1,6 +1,6 @@
 # Getting started
 
-_Step 1 of 15 in the [reading order](README.md#reading-order)._
+_Step 1 of 16 in the [reading order](README.md#reading-order)._
 
 Start here. This page takes one app from an empty vault to a connection that uses a vault login and keeps working when
 the vault rotates it. Each step links to the page that explains it in depth.

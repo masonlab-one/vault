@@ -1,6 +1,6 @@
 # Use Redis
 
-_Step 7 of 15 in the [reading order](../README.md#reading-order)._
+_Step 7 of 16 in the [reading order](../README.md#reading-order)._
 
 `MasonLab.Vault.Redis` gives StackExchange.Redis rotating Redis ACL logins from the vault's `redis-database-plugin`, for
 static and dynamic roles. HashiCorp Vault and OpenBao both ship the plugin.

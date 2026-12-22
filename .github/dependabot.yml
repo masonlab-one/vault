@@ -49,6 +49,14 @@ updates:
     groups:
       python:
         patterns: ["*"]
+  # The npm package: one pull request a week for every update in node/package-lock.json.
+  - package-ecosystem: npm
+    directory: /node
+    schedule:
+      interval: weekly
+    groups:
+      node:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
