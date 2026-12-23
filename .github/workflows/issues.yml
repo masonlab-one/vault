@@ -1,0 +1,23 @@
+name: issues
+# Labels issues, and closes each one once the release with its fix is published. The rules and the label list are in
+# https://github.com/masonlab-one/.github/tree/main/issue-bot
+on:
+  issues:
+    types: [opened, edited, reopened, milestoned]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [release, release-npm, release-pypi]
+    types: [completed]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  issue-bot:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+    uses: masonlab-one/.github/.github/workflows/issue-bot.yml@main

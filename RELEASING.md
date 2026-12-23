@@ -43,6 +43,8 @@ sequenceDiagram
 - A version on nuget.org cannot be deleted, only unlisted. Use a new version to fix a bad release.
 - All packages share one version and are published together, so a provider package never runs on a core it was not
   tested with.
+- After a release is published, the `issues` workflow comments the version on the issues fixed in it and closes them:
+  `area: node` issues on `npm-v*` tags, `area: python` ones on `py-v*` tags, the other areas on `v*` tags.
 
 ## Python (PyPI)
 
