@@ -30,6 +30,26 @@ to its flow page; every page ends with links to the previous and next page in th
 | 15 | [API reference](reference.md) | Every public type and option, and the behaviour you can rely on. |
 | 16 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
 
+## Node.js reading order
+
+`@masonlab/vault`, for node-postgres and mysql2 pools, has its own short path:
+
+| Step | Page | What it covers |
+| --- | --- | --- |
+| 1 | [Getting started](node/getting-started.md) | Start here: set up the vault role, install, and a first query with a vault login. |
+| 2 | [Use Node.js](flows/node.md) | `withVaultCredentials` step by step, the options, rejected logins and failure modes. |
+| 3 | [Troubleshooting and FAQ](node/troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
+
+## Python reading order
+
+`masonlab-vault-sqlalchemy`, for SQLAlchemy engines, has its own short path:
+
+| Step | Page | What it covers |
+| --- | --- | --- |
+| 1 | [Getting started](python/getting-started.md) | Start here: set up the vault role, install, and a first query with a vault login. |
+| 2 | [Use Python and SQLAlchemy](flows/python-sqlalchemy.md) | `use_vault_credentials` step by step, the options and failure modes. |
+| 3 | [Troubleshooting and FAQ](python/troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
+
 ## Terms
 
 - **Vault:** HashiCorp Vault or OpenBao. Both serve the same HTTP API, and the packages work with either.
