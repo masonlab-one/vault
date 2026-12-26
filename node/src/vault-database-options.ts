@@ -27,6 +27,13 @@ export interface VaultDatabaseOptions {
   readonly rotationGraceMs?: number;
   /** After a failed background refresh, how long the last login is kept before the next try; 15 000 when not set. */
   readonly failureRetryDelayMs?: number;
+  /**
+   * Keep serving the held login past its planned end (a dynamic lease's expiry, a static role's rotation) while the vault
+   * cannot be reached: a failed connection, a timeout, or a 5xx answer such as 503 when sealed. The vault is tried again
+   * every `failureRetryDelayMs`, and the first login it serves replaces the held one. A login the database rejects is
+   * still dropped, and a vault refusal (4xx, such as 403) still fails. Held in memory only; false when not set.
+   */
+  readonly serveHeldLoginWhileVaultUnavailable?: boolean;
   /** A login read because the database rejected the previous one is not thrown away again within this time; 5 000. */
   readonly invalidationGapMs?: number;
   /** Dynamic roles: how long connections of a replaced login keep working before its lease is revoked; 30 000. */

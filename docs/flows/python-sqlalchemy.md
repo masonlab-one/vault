@@ -117,6 +117,7 @@ greenlet bridge, where the package awaits the async provider without blocking th
 | `failure_retry_delay`, `invalidation_gap` | `FailureRetryDelay`, `InvalidationGap` | 15 s, 5 s |
 | `retired_pool_drain_time`, `revoke_retired_leases` | `RetiredPoolDrainTime`, `RevokeRetiredLeases` | 30 s, true |
 | `keep_login_fresh` | `KeepLoginFresh` (RabbitMQ) | false |
+| `serve_held_login_while_vault_unavailable` | `ServeHeldLoginWhileVaultUnavailable` | false |
 | `request_timeout`, `verify` | `RequestTimeout`, the `HttpClient` you pass | 10 s, true |
 
 Durations are seconds. Pass `http_client=` for a proxy or a client certificate, and `clock=` (a `Clock`) in tests.

@@ -57,12 +57,14 @@ sequenceDiagram
 | `StaticRecheckInterval` | 1 minute | The longest a password is reused without asking the vault. |
 | `RotationGrace` | 2 seconds | How long after the scheduled rotation the old password is still served. |
 | `FailureRetryDelay` | 15 seconds | After a failed background refresh, how long before the next try. |
+| `ServeHeldLoginWhileVaultUnavailable` | false | Keep the password past its rotation time while the vault cannot be reached. |
 
 ## Failure modes
 
 - **The vault is down during a background refresh:** the cached password is kept until it expires, with a warning
   (`Refreshing the database login orders_app failed, keeping it until …`). Past expiry, opens fail with
-  `VaultCredentialException` until the vault answers.
+  `VaultCredentialException` until the vault answers, unless `ServeHeldLoginWhileVaultUnavailable` is set: see
+  [Ride out a vault outage](../troubleshooting.md#ride-out-a-vault-outage).
 - **Rotated by hand before the recheck:** the database rejects the cached password; see
   [Recover from a rejected login](rejected-login.md).
 

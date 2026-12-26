@@ -90,6 +90,15 @@ class AsyncVaultDatabaseCredentialProvider:
         return self._state.current
 
     @property
+    def vault_unavailable_since(self) -> float | None:
+        """When serving the held login past its planned end began, or None while the vault serves logins.
+
+        Set while the vault cannot be reached and ``serve_held_login_while_vault_unavailable`` is on, in the clock's
+        seconds. A health check can report degraded while it is set.
+        """
+        return self._state.unavailable_since
+
+    @property
     def pending_retirements(self) -> int:
         """The number of replaced logins whose lease waits for its drain time to end."""
         return len(self._retiring)
@@ -223,7 +232,7 @@ class AsyncVaultDatabaseCredentialProvider:
             fresh = await self._run(self._state.fetch(held, forced, self._clock))
         except VaultCredentialError as error:
             self._refreshing = None
-            return self._state.failed(held, error, self._clock.now())
+            return self._state.failed(held, error, self._clock.now(), forced)
         except BaseException:
             self._refreshing = None
             raise

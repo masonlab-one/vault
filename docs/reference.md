@@ -39,7 +39,7 @@ This page covers the .NET packages. The Python package's public API (providers, 
 
 | Type | Package | What it is |
 | --- | --- | --- |
-| `VaultDatabaseCredentialProvider` | Core | Reads and refreshes the login. `GetCredentialsAsync()`, `GetCredentials()` (blocking), `Current`, `Invalidate()`, `RevokeAsync(login)`, `Options`, `TimeProvider`. Thread-safe; one per role. Takes an optional `HttpClient` (custom handler, private CA, proxy), `TimeProvider` and `ILogger`. |
+| `VaultDatabaseCredentialProvider` | Core | Reads and refreshes the login. `GetCredentialsAsync()`, `GetCredentials()` (blocking), `Current`, `Invalidate()`, `RevokeAsync(login)`, `VaultUnavailableSince` (set while a held login is served through a vault outage), `Options`, `TimeProvider`. Thread-safe; one per role. Takes an optional `HttpClient` (custom handler, private CA, proxy), `TimeProvider` and `ILogger`. |
 | `VaultDataSource` | Core | The abstract base of every vault data source: a pool per login, retirement, one retry on a rejected login. `Provider`, `ConnectionString` (without a login). |
 | `VaultDbDataSource` | Core | The generic data source: `Factory`, `Hooks`, `GetConnectionString()` (with the current login; never log it). |
 | `DbDriverHooks` | Core | A record: `UsernameKey`, `PasswordKey`, `IsAuthenticationFailure`, `ClearPool`, `WithCredentials(...)`; `Default`; `IsSqlStateAuthenticationFailure`. |
@@ -87,6 +87,7 @@ Configuration section `VaultDatabase` (`VaultDatabaseOptions.SectionName`) when 
 | `StaticRecheckInterval` | 1 minute | Longest a static or key-value password is reused without asking the vault. |
 | `RotationGrace` | 2 seconds | Static roles: the old password is served this long after its scheduled rotation. |
 | `FailureRetryDelay` | 15 seconds | After a failed background refresh, how long before the next try. |
+| `ServeHeldLoginWhileVaultUnavailable` | false | Keep serving the held login past its end while the vault cannot be reached (no answer, a timeout, or 5xx such as 503 sealed). See [Ride out a vault outage](troubleshooting.md#ride-out-a-vault-outage). |
 | `InvalidationGap` | 5 seconds | A login read after a rejection is not thrown away again within this time. |
 | `RetiredPoolDrainTime` | 30 seconds | How long a replaced login's pool keeps serving before it is cleared and disposed. |
 | `RevokeRetiredLeases` | true | Dynamic roles: revoke a replaced login's lease after the drain. |
@@ -156,6 +157,10 @@ to `rabbitmq` and `RoleKind` to `Dynamic` (the engine has no static roles; a sta
 | 16 | Information | `The password of the database login … changed; the pool of the old password is drained` (for MongoDB: the old client) |
 | 17 | Warning | `Cleaning up the retired database login … failed` |
 | 18 | Warning | `Keeping the database login fresh failed` (from `VaultLeaseKeeper`, in the category of the logger given to it) |
+| 19 | Warning | `The vault cannot be reached; serving the database login … past its planned end` (once per outage) |
+| 20 | Debug | `The vault still cannot be reached after` (each retry during an outage) |
+| 21 | Information | `The vault answered again after` |
+| 22 | Warning | `Stopped serving the held database login` (the database rejected it, or the vault refused) |
 
 `MasonLab.Vault.RabbitMQ` logs under `VaultRabbitMQConnection` (and `VaultRabbitMQCredentialsProvider`); its own events:
 

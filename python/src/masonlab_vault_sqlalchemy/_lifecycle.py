@@ -16,7 +16,7 @@ from enum import Enum
 from typing import Any
 from urllib.parse import quote
 
-from ._http import VaultCall, segments
+from ._http import VaultCall, VaultUnreachableError, segments
 from .app_role_auth import AppRoleAuth
 from .clock import Clock
 from .database_credentials import DatabaseCredentials
@@ -57,13 +57,15 @@ class CredentialLifecycle:
         self.reissue = False
         self.from_rejection = False
         self.retry_not_before = float("-inf")
+        self.unavailable_since: float | None = None
+        """When the held login started being served past its end because the vault could not be reached."""
         self.token: VaultToken | None = None
         self.issuing_token: str | None = None
 
     def decide(self, now: float, refreshing: bool) -> tuple[DatabaseCredentials | None, Action]:
         """What a read at ``now`` does: serve the held login, serve it and refresh in the background, or wait."""
         held = self.current
-        if held is not None and now < held.expires_at:
+        if held is not None and (now < held.expires_at or (self.unavailable_since is not None and not self.reissue)):
             if now >= held.refresh_at and not refreshing and now >= self.retry_not_before:
                 return held, Action.SERVE_AND_REFRESH
             return held, Action.SERVE
@@ -96,6 +98,13 @@ class CredentialLifecycle:
     def succeeded(self, held: DatabaseCredentials | None, fresh: DatabaseCredentials, forced: bool, now: float) -> None:
         """Stores a login a refresh read; a rejection seen while a plain refresh ran keeps the next read forced."""
         self.retry_not_before = float("-inf")
+        if self.unavailable_since is not None:
+            self.logger.info(
+                "The vault answered again after %.0f s; the database login %s replaces the one held during the outage",
+                now - self.unavailable_since,
+                fresh.username,
+            )
+            self.unavailable_since = None
         if self.reissue and not forced:
             self.current = dataclasses.replace(fresh, refresh_at=now, expires_at=now)
             return
@@ -112,8 +121,14 @@ class CredentialLifecycle:
             fresh.expires_at - now,
         )
 
-    def failed(self, held: DatabaseCredentials | None, error: VaultCredentialError, now: float) -> DatabaseCredentials:
-        """A refresh failed: keeps ``held`` while it is valid, otherwise raises ``error``."""
+    def failed(
+        self, held: DatabaseCredentials | None, error: VaultCredentialError, now: float, forced: bool
+    ) -> DatabaseCredentials:
+        """A refresh failed: keeps ``held`` while it is valid, otherwise raises ``error``.
+
+        With ``serve_held_login_while_vault_unavailable``, ``held`` is also kept past its end while the vault cannot be
+        reached, unless the database rejected it.
+        """
         self.retry_not_before = now + self.options.failure_retry_delay
         if held is not None and now < held.expires_at:
             self.logger.warning(
@@ -123,6 +138,32 @@ class CredentialLifecycle:
                 error,
             )
             return held
+        since = self.unavailable_since
+        if (
+            held is not None
+            and not forced
+            and self.options.serve_held_login_while_vault_unavailable
+            and _is_unavailable(error)
+        ):
+            if since is None:
+                self.unavailable_since = now
+                self.logger.warning(
+                    "The vault cannot be reached; serving the database login %s past its planned end until the vault "
+                    "answers or the database rejects it: %s",
+                    held.username,
+                    error,
+                )
+            else:
+                self.logger.debug(
+                    "The vault still cannot be reached after %.0f s; still serving the database login %s: %s",
+                    now - since,
+                    held.username,
+                    error,
+                )
+            return held
+        if since is not None:
+            self.unavailable_since = None
+            self.logger.warning("Stopped serving the held database login: %s", error)
         self.logger.error("Reading the database login from the vault failed: %s", error)
         raise error
 
@@ -332,6 +373,11 @@ class CredentialLifecycle:
         if not isinstance(auth, dict) or not isinstance(token, str) or not token:
             raise VaultCredentialError(f"The vault answered the {step} without a token.")
         return token, bool(auth.get("renewable")), _seconds(auth.get("lease_duration"))
+
+
+def _is_unavailable(error: VaultCredentialError) -> bool:
+    """The vault did not answer, or answered that it cannot serve now (5xx); a refusal (4xx) is not an outage."""
+    return isinstance(error, VaultUnreachableError) or (error.status_code is not None and error.status_code >= 500)
 
 
 def _section(answer: dict[str, Any], name: str) -> dict[str, Any]:

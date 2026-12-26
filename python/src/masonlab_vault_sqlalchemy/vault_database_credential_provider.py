@@ -91,6 +91,16 @@ class VaultDatabaseCredentialProvider:
             return self._state.current
 
     @property
+    def vault_unavailable_since(self) -> float | None:
+        """When serving the held login past its planned end began, or None while the vault serves logins.
+
+        Set while the vault cannot be reached and ``serve_held_login_while_vault_unavailable`` is on, in the clock's
+        seconds. A health check can report degraded while it is set.
+        """
+        with self._lock:
+            return self._state.unavailable_since
+
+    @property
     def pending_retirements(self) -> int:
         """The number of replaced logins whose lease waits for its drain time to end."""
         with self._lock:
@@ -211,7 +221,7 @@ class VaultDatabaseCredentialProvider:
             with self._lock:
                 self._refreshing = None
                 try:
-                    kept = self._state.failed(held, error, self._clock.now())
+                    kept = self._state.failed(held, error, self._clock.now(), forced)
                 except VaultCredentialError as failure:
                     future.set_exception(failure)
                     return

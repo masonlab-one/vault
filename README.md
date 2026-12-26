@@ -31,6 +31,8 @@ These packages keep up for you:
 - **Key-value secrets** (`GET {mount}/data/{path}`, KV version 2): for a vault that cannot reach the database, a fixed
   login kept in a secret is read again every minute, so a new version is used without a restart, and the last password
   stays in use while the vault is down.
+- **A vault outage** (opt-in `ServeHeldLoginWhileVaultUnavailable`): while the vault cannot be reached or is sealed, the
+  held login keeps being used past its end, until the vault answers or the database rejects it.
 - **A rejected login** (PostgreSQL `28P01`, SQL Server `18456`, MySQL `1045`, Oracle `ORA-01017`, MongoDB `18`,
   RabbitMQ `ACCESS_REFUSED`, Redis `WRONGPASS`, or any driver's SQLSTATE `28000`), after a rotation made by hand or a
   revoked lease, makes the next read go to the vault, and the open (or MongoDB, RabbitMQ or Redis operation) is retried

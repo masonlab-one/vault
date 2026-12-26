@@ -9,6 +9,18 @@ version. The Python package keeps its own version and
 
 ## [Unreleased]
 
+### Added
+
+- `VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable` (default false): while the vault cannot be reached (a
+  failed connection, a timeout, or a 5xx answer such as 503 when sealed), the held login keeps being served past its
+  planned end, a dynamic lease's expiry or a static role's rotation, instead of failing every open. Reads do not wait
+  for the vault; it is tried again every `FailureRetryDelay`, and the first login it serves replaces the held one. A
+  login the database rejects is still dropped, and a vault refusal (4xx, such as 403) still fails. Every package built
+  on the core provider (data sources, EF Core, MongoDB, Redis, RabbitMQ) gets it. Logs: event 19 (warning, once per
+  outage), 20 (debug, each retry), 21 (the vault answered again), 22 (stopped serving the held login).
+- `VaultDatabaseCredentialProvider.VaultUnavailableSince`: when serving the held login through an outage began, for a
+  health check that reports Degraded.
+
 ### Changed
 
 - Tested with the newest database releases as well as the oldest supported ones: PostgreSQL 17 and 19, SQL Server

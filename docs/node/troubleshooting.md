@@ -27,7 +27,34 @@ on `sys/leases/renew` and `sys/leases/revoke`; the policy is in [Getting started
 ### `The vault refused the … HTTP 503 (sealed or in standby)`
 
 The vault is sealed, or the node is a standby without request forwarding. A login already held keeps being used until
-it expires; the provider retries after `failureRetryDelayMs` (15 s).
+it expires; the provider retries after `failureRetryDelayMs` (15 s). To keep it past that, see
+[Ride out a vault outage](#ride-out-a-vault-outage).
+
+### Ride out a vault outage
+
+By default a login is not used past its end: a dynamic lease's expiry, or a static role's next rotation. When the vault
+is down longer than that, reads fail with `VaultCredentialError`. Set `serveHeldLoginWhileVaultUnavailable` to keep
+using the held login instead:
+
+```ts
+const provider = new VaultDatabaseCredentialProvider({
+  // ...
+  serveHeldLoginWhileVaultUnavailable: true,
+});
+```
+
+- It covers a vault that does not answer (a failed connection or a timeout) and a 5xx answer, such as 503 when sealed.
+  A refusal (403 for a revoked token or role, any other 4xx) still fails as before.
+- A dynamic user outlives its lease only because the vault is not there to drop it; a static role's password is not
+  rotated while the vault is down. When the database rejects the held login, it is dropped as usual and the next read
+  waits for the vault.
+- The vault is tried again every `failureRetryDelayMs`; reads do not wait for it. The first login it serves replaces
+  the held one.
+- One warning when the outage starts, debug lines while it lasts, and an info line when the vault answers again.
+- The login is kept in memory only: a process that starts during an outage has none to use.
+
+`provider.vaultUnavailableSince` tells when serving the held login began (milliseconds of the provider's clock), and is
+unset while the vault serves logins; a health check can report degraded while it is set.
 
 ### `The token lookup could not reach the vault at …: connection failed (…)`
 

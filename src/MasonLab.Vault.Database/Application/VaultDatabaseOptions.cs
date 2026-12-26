@@ -93,6 +93,17 @@ public sealed class VaultDatabaseOptions
     public TimeSpan FailureRetryDelay { get; set; } = TimeSpan.FromSeconds(15);
 
     /// <summary>
+    /// Keeps serving the held login past its planned end (a dynamic lease's expiry, a static role's rotation) while the
+    /// vault cannot be reached: a failed connection, a timeout, or a 5xx answer such as 503 when sealed. The vault is tried
+    /// again every <see cref="FailureRetryDelay"/>, and the first login it serves replaces the held one. A login the
+    /// database rejects is still dropped (see <see cref="Infrastructure.VaultDatabaseCredentialProvider.Invalidate"/>), and a
+    /// vault refusal (4xx, such as 403 for a revoked token or role) still fails. The login is held in memory only.
+    /// <see cref="Infrastructure.VaultDatabaseCredentialProvider.VaultUnavailableSince"/> tells when serving it began.
+    /// Default false: past its end, a login is not served without the vault.
+    /// </summary>
+    public bool ServeHeldLoginWhileVaultUnavailable { get; set; }
+
+    /// <summary>
     /// A login read because the database rejected the previous one is not thrown away again within this time, so a vault
     /// that keeps serving a wrong password costs one read per gap, not one per failed open. Default 5 seconds.
     /// </summary>

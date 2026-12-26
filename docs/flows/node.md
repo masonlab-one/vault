@@ -111,6 +111,7 @@ sequenceDiagram
 | `failureRetryDelayMs`, `invalidationGapMs` | `FailureRetryDelay`, `InvalidationGap` | 15 000, 5 000 |
 | `retiredPoolDrainTimeMs`, `revokeRetiredLeases` | `RetiredPoolDrainTime`, `RevokeRetiredLeases` | 30 000, true |
 | `keepLoginFresh` | `KeepLoginFresh` (RabbitMQ) | false |
+| `serveHeldLoginWhileVaultUnavailable` | `ServeHeldLoginWhileVaultUnavailable` | false |
 | `requestTimeoutMs` | `RequestTimeout` | 10 000 |
 
 Durations are milliseconds. The second constructor argument takes a `fetch` (undici's, for a custom CA, client

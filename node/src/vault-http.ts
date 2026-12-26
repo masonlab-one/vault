@@ -1,6 +1,7 @@
 import type { ResolvedOptions } from './resolved-options.ts';
 import type { VaultCall } from './vault-call.ts';
 import { VaultCredentialError } from './vault-credential-error.ts';
+import { VaultUnreachableError } from './vault-unreachable-error.ts';
 
 const maxErrorLength = 200;
 
@@ -51,9 +52,9 @@ export class VaultHttp {
     } catch (error) {
       const name = error instanceof Error ? error.name : typeof error;
       if (name === 'TimeoutError' || name === 'AbortError') {
-        throw new VaultCredentialError(`The ${call.step} at ${this.authority} timed out.`);
+        throw new VaultUnreachableError(`The ${call.step} at ${this.authority} timed out.`);
       }
-      throw new VaultCredentialError(
+      throw new VaultUnreachableError(
         `The ${call.step} could not reach the vault at ${this.authority}: connection failed (${name}).`,
       );
     }

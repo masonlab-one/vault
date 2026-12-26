@@ -46,6 +46,12 @@ class VaultDatabaseOptions:
     failure_retry_delay: float = 15.0
     """After a failed background refresh, how long the last login is kept before the next try."""
 
+    serve_held_login_while_vault_unavailable: bool = False
+    """Keep serving the held login past its planned end (a dynamic lease's expiry, a static role's rotation) while the
+    vault cannot be reached: a failed connection, a timeout, or a 5xx answer such as 503 when sealed. The vault is tried
+    again every ``failure_retry_delay``, and the first login it serves replaces the held one. A login the database
+    rejects is still dropped, and a vault refusal (4xx, such as 403) still fails. Held in memory only."""
+
     invalidation_gap: float = 5.0
     """A login read because the database rejected the previous one is not thrown away again within this time."""
 

@@ -12,3 +12,6 @@ MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.DisposeAsync() -> System
 MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.Start() -> void
 MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.VaultLeaseKeeper(MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider! provider, System.Func<MasonLab.Vault.Database.Domain.DatabaseCredentials!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>? onLogin = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 static MasonLab.Vault.Database.Infrastructure.VaultLeaseKeeper.DescribeFailure(System.Exception! exception) -> string!
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable.get -> bool
+MasonLab.Vault.Database.Application.VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable.set -> void
+MasonLab.Vault.Database.Infrastructure.VaultDatabaseCredentialProvider.VaultUnavailableSince.get -> System.DateTimeOffset?
