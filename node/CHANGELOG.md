@@ -7,6 +7,8 @@ All notable changes to `@masonlab/vault` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - `serveHeldLoginWhileVaultUnavailable` (default false): while the vault cannot be reached (a failed connection, a

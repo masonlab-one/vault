@@ -9,6 +9,8 @@ version. The Python package keeps its own version and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
 ### Added
 
 - `VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable` (default false): while the vault cannot be reached (a
@@ -24,7 +26,7 @@ version. The Python package keeps its own version and
 ### Changed
 
 - Tested with the newest database releases as well as the oldest supported ones: PostgreSQL 17 and 19, SQL Server
-  2022 and 2025, MySQL 8.4 and 9.7, MongoDB 8 and 9, and Oracle AI Database 26ai Free. No package code changed.
+  2022 and 2025, MySQL 8.4 and 9.7, MongoDB 8 and 9, and Oracle AI Database 26ai Free.
 
 ## [0.3.0] - 2026-12-21
 
@@ -122,7 +124,8 @@ version. The Python package keeps its own version and
 - `MasonLab.Vault.Database.Oracle`: `VaultOracle.Hooks` (`ORA-01017`, `OracleConnection.ClearPool`),
   `VaultOracle.CreateDataSource`, `AddVaultOracleDataSource`.
 
-[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/vault/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/masonlab-one/vault/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masonlab-one/vault/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/masonlab-one/vault/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/masonlab-one/vault/releases/tag/v0.1.0

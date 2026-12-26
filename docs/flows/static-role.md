@@ -64,7 +64,9 @@ sequenceDiagram
 - **The vault is down during a background refresh:** the cached password is kept until it expires, with a warning
   (`Refreshing the database login orders_app failed, keeping it until …`). Past expiry, opens fail with
   `VaultCredentialException` until the vault answers, unless `ServeHeldLoginWhileVaultUnavailable` is set: see
-  [Ride out a vault outage](../troubleshooting.md#ride-out-a-vault-outage).
+  [Ride out a vault outage](../troubleshooting.md#ride-out-a-vault-outage). If the vault goes down in the 1 to 2 seconds
+  between a rotation and the next read, the held password is already the old one: the database refuses it and opens
+  fail until the vault is back.
 - **Rotated by hand before the recheck:** the database rejects the cached password; see
   [Recover from a rejected login](rejected-login.md).
 

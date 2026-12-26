@@ -1,6 +1,6 @@
 {
   "name": "@masonlab/vault",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Rotating database logins from HashiCorp Vault or OpenBao for node-postgres and mysql2 pools (and Prisma, Drizzle, Kysely on top of them).",
   "keywords": [
     "vault",

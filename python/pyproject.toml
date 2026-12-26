@@ -1,6 +1,6 @@
 [project]
 name = "masonlab-vault-sqlalchemy"
-version = "0.1.0"
+version = "0.2.0"
 description = "Database logins from HashiCorp Vault or OpenBao for SQLAlchemy engines, sync and asyncio, that keep working when the vault rotates or replaces them."
 readme = "README.md"
 requires-python = ">=3.11"

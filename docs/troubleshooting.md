@@ -52,6 +52,11 @@ builder.Services.AddVaultDatabaseCredentials(options =>
 - One warning when the outage starts (event 19), debug lines while it lasts (event 20).
 - The login is kept in memory only: a process that starts during an outage has none to serve.
 - `KeyValue` roles need no option: their password never expires.
+- Static roles: the held password is already used until the next rotation plus `RotationGrace` without the option,
+  so the option matters only past a rotation the vault could not make. One window stays open: if the vault goes down
+  in the 1 to 2 seconds between a rotation and the app reading the new password, the held password is the old one.
+  The database refuses it, the provider stops serving it (event 22), and new opens fail until the vault is
+  back. Open connections keep working.
 
 `VaultDatabaseCredentialProvider.VaultUnavailableSince` is set while the held login is being served this way. A health
 check can report it (needs `Microsoft.Extensions.Diagnostics.HealthChecks`):

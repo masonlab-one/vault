@@ -7,6 +7,8 @@ All notable changes to `masonlab-vault-sqlalchemy` are recorded here. The format
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Added
 
 - `serve_held_login_while_vault_unavailable` (default `False`): while the vault cannot be reached (a failed connection,
@@ -19,7 +21,7 @@ All notable changes to `masonlab-vault-sqlalchemy` are recorded here. The format
 
 ### Changed
 
-- Tested with PostgreSQL 17 and 19 and MySQL 8.4 and 9.7. No package code changed.
+- Tested with PostgreSQL 17 and 19 and MySQL 8.4 and 9.7.
 
 ## [0.1.0] - 2026-12-21
 
@@ -41,5 +43,6 @@ The first release.
 - `keep_login_fresh`: renew leases at their refresh time without database traffic.
 - `Clock` and `SystemClock`, for tests that control time.
 
-[Unreleased]: https://github.com/masonlab-one/vault/compare/py-v0.1.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/vault/compare/py-v0.2.0...HEAD
+[0.2.0]: https://github.com/masonlab-one/vault/compare/py-v0.1.0...py-v0.2.0
 [0.1.0]: https://github.com/masonlab-one/vault/releases/tag/py-v0.1.0

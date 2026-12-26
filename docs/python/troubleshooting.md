@@ -56,6 +56,11 @@ provider = VaultDatabaseCredentialProvider(
   the held one.
 - One warning when the outage starts, debug lines while it lasts, and an info line when the vault answers again.
 - The login is kept in memory only: a process that starts during an outage has none to use.
+- Static roles: the held password is already used until the next rotation plus `rotation_grace` without the option,
+  so the option matters only past a rotation the vault could not make. One window stays open: if the vault goes down
+  in the 1 to 2 seconds between a rotation and the app reading the new password, the held password is the old one.
+  The database refuses it, the provider stops serving it (with a warning), and new connects fail until the vault is
+  back. Open connections keep working.
 
 `provider.vault_unavailable_since` tells when serving the held login began (seconds of the provider's clock), and is
 unset while the vault serves logins; a health check can report degraded while it is set.
