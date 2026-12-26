@@ -13,6 +13,7 @@ export interface ResolvedOptions {
   readonly staticRecheckIntervalMs: number;
   readonly rotationGraceMs: number;
   readonly failureRetryDelayMs: number;
+  readonly serveHeldLoginWhileVaultUnavailable: boolean;
   readonly invalidationGapMs: number;
   readonly retiredPoolDrainTimeMs: number;
   readonly revokeRetiredLeases: boolean;

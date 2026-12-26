@@ -112,6 +112,7 @@ to renew leases at their refresh time even when the app opens no connections.
 | `retired_pool_drain_time` | 30 s | Dynamic roles: time before a replaced user's lease is revoked. |
 | `revoke_retired_leases` | `True` | Dynamic roles: revoke replaced leases, and the current lease on close. |
 | `keep_login_fresh` | `False` | Renew in the background without database traffic. |
+| `serve_held_login_while_vault_unavailable` | `False` | Keep using the held login past its end while the vault cannot be reached or is sealed. |
 | `request_timeout` | 10 s | Timeout of each vault request. |
 | `verify` | `True` | TLS verification: a bool, a CA bundle path or an `ssl.SSLContext`. |
 

@@ -26,7 +26,48 @@ The role does not exist on that mount, or `RoleKind` names the wrong kind.
 ### `The vault refused the … HTTP 503 (sealed or in standby)`
 
 The vault is sealed or the node is a standby without request forwarding. The held login keeps being served until it
-expires.
+expires; to keep it past that, see [Ride out a vault outage](#ride-out-a-vault-outage).
+
+### Ride out a vault outage
+
+By default a login is not served past its end: a dynamic lease's expiry, or a static role's next rotation. When the
+vault is down longer than that, opens fail with `VaultCredentialException`. Set `ServeHeldLoginWhileVaultUnavailable`
+to keep using the held login instead:
+
+```csharp
+builder.Services.AddVaultDatabaseCredentials(options =>
+{
+    // ...
+    options.ServeHeldLoginWhileVaultUnavailable = true;
+});
+```
+
+- It covers a vault that does not answer (a failed connection or a timeout) and a 5xx answer, such as 503 when sealed.
+  A refusal (403 for a revoked token or role, any other 4xx) still fails as before.
+- A dynamic user outlives its lease only because the vault is not there to drop it; a static role's password is not
+  rotated while the vault is down. When the database rejects the held login (`28P01`, `WRONGPASS`, `ACCESS_REFUSED`
+  and the rest), it is dropped as usual and the next read waits for the vault.
+- The vault is tried again every `FailureRetryDelay`; reads do not wait for it. The first login it serves replaces the
+  held one (event 21).
+- One warning when the outage starts (event 19), debug lines while it lasts (event 20).
+- The login is kept in memory only: a process that starts during an outage has none to serve.
+- `KeyValue` roles need no option: their password never expires.
+
+`VaultDatabaseCredentialProvider.VaultUnavailableSince` is set while the held login is being served this way. A health
+check can report it (needs `Microsoft.Extensions.Diagnostics.HealthChecks`):
+
+```csharp
+public sealed class VaultLoginHealthCheck(VaultDatabaseCredentialProvider provider) : IHealthCheck
+{
+    public Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context, CancellationToken cancellationToken = default) =>
+        Task.FromResult(provider.VaultUnavailableSince is { } since
+            ? HealthCheckResult.Degraded($"The vault cannot be reached since {since:O}; serving the held login.")
+            : HealthCheckResult.Healthy());
+}
+
+builder.Services.AddHealthChecks().AddCheck<VaultLoginHealthCheck>("vault-login");
+```
 
 ### `NpgsqlDataSource is registered for static roles and key-value secrets only`
 

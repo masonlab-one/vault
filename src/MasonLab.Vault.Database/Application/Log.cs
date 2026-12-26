@@ -59,4 +59,16 @@ internal static partial class Log
 
     [LoggerMessage(18, LogLevel.Warning, "Keeping the database login fresh failed, trying again in {Delay}: {Reason}")]
     public static partial void KeepFreshFailed(ILogger logger, TimeSpan delay, string reason);
+
+    [LoggerMessage(19, LogLevel.Warning, "The vault cannot be reached; serving the database login {Username} past its planned end ({ExpiresAt:O}) until the vault answers or the database rejects it: {Reason}")]
+    public static partial void ServingHeldLogin(ILogger logger, string username, DateTimeOffset expiresAt, string reason);
+
+    [LoggerMessage(20, LogLevel.Debug, "The vault still cannot be reached after {Elapsed}; still serving the database login {Username}: {Reason}")]
+    public static partial void StillUnavailable(ILogger logger, string username, TimeSpan elapsed, string reason);
+
+    [LoggerMessage(21, LogLevel.Information, "The vault answered again after {Elapsed}; the database login {Username} replaces the one held during the outage")]
+    public static partial void VaultAnswered(ILogger logger, TimeSpan elapsed, string username);
+
+    [LoggerMessage(22, LogLevel.Warning, "Stopped serving the held database login: {Reason}")]
+    public static partial void OutageEnded(ILogger logger, string reason);
 }

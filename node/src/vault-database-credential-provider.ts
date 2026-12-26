@@ -73,13 +73,23 @@ export class VaultDatabaseCredentialProvider {
     return this.state.current;
   }
 
+  /**
+   * When the provider started serving the held login past its planned end because the vault could not be reached
+   * (`serveHeldLoginWhileVaultUnavailable`), in the clock's milliseconds; undefined while the vault serves logins. A
+   * health check can report degraded while it is set.
+   */
+  get vaultUnavailableSince(): number | undefined {
+    return this.state.unavailableSince;
+  }
+
   /** The number of replaced logins whose lease waits for its drain time to end. */
   get pendingRetirements(): number {
     return this.retiring.size;
   }
 
   /**
-   * The login to use now; waits only when there is none or it has expired.
+   * The login to use now; waits only when there is none or it has expired (and is not being served through a vault
+   * outage).
    *
    * @returns The login.
    * @throws {@link VaultCredentialError} when the vault could not give a login and no valid one is held.
@@ -166,7 +176,7 @@ export class VaultDatabaseCredentialProvider {
       fresh = await this.state.fetch(held, forced, this.clock, (call) => this.http.send(call));
     } catch (error) {
       this.refreshing = undefined;
-      if (error instanceof VaultCredentialError) return this.state.failed(held, error, this.clock.now());
+      if (error instanceof VaultCredentialError) return this.state.failed(held, error, this.clock.now(), forced);
       throw error;
     }
     this.state.succeeded(held, fresh, forced, this.clock.now());

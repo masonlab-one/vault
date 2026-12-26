@@ -6,6 +6,7 @@ import type { ResolvedOptions } from './resolved-options.ts';
 import type { VaultCall } from './vault-call.ts';
 import { VaultCredentialError } from './vault-credential-error.ts';
 import type { VaultLogger } from './vault-logger.ts';
+import { VaultUnreachableError } from './vault-unreachable-error.ts';
 
 type Answer = Record<string, unknown>;
 type Send = (call: VaultCall) => Promise<Answer>;
@@ -41,6 +42,10 @@ const secondsToMs = (value: unknown): number | undefined => {
 
 const seconds = (ms: number): string => (ms / 1000).toFixed(0);
 
+/** The vault did not answer, or answered that it cannot serve now (5xx); a refusal (4xx) is not an outage. */
+const isUnavailable = (error: VaultCredentialError): boolean =>
+  error instanceof VaultUnreachableError || (error.statusCode !== undefined && error.statusCode >= 500);
+
 async function readSecretFile(path: string | undefined, what: string): Promise<string> {
   if (path === undefined) throw new VaultCredentialError(`No ${what} is set.`);
   let value: string;
@@ -65,6 +70,8 @@ export class CredentialLifecycle {
   reissue = false;
   fromRejection = false;
   retryNotBefore = Number.NEGATIVE_INFINITY;
+  /** When the held login started being served past its end because the vault could not be reached. */
+  unavailableSince: number | undefined;
   private token: VaultToken | undefined;
   private issuingToken: string | undefined;
 
@@ -76,7 +83,7 @@ export class CredentialLifecycle {
   /** What a read at `now` does: serve the held login, serve it and refresh in the background, or wait. */
   decide(now: number, refreshing: boolean): 'serve' | 'serve-and-refresh' | 'wait' {
     const held = this.current;
-    if (held !== undefined && now < held.expiresAt) {
+    if (held !== undefined && (now < held.expiresAt || (this.unavailableSince !== undefined && !this.reissue))) {
       return now >= held.refreshAt && !refreshing && now >= this.retryNotBefore ? 'serve-and-refresh' : 'serve';
     }
     return 'wait';
@@ -100,6 +107,13 @@ export class CredentialLifecycle {
   /** Stores a login a refresh read; a rejection seen while a plain refresh ran keeps the next read forced. */
   succeeded(held: DatabaseCredentials | undefined, fresh: DatabaseCredentials, forced: boolean, now: number): void {
     this.retryNotBefore = Number.NEGATIVE_INFINITY;
+    if (this.unavailableSince !== undefined) {
+      this.logger.info(
+        `The vault answered again after ${seconds(now - this.unavailableSince)} s; the database login ` +
+          `${fresh.username} replaces the one held during the outage`,
+      );
+      this.unavailableSince = undefined;
+    }
     if (this.reissue && !forced) {
       this.current = makeCredentials({ ...fresh, password: fresh.password, refreshAt: now, expiresAt: now });
       return;
@@ -116,8 +130,16 @@ export class CredentialLifecycle {
     );
   }
 
-  /** A refresh failed: keeps `held` while it is valid, otherwise throws `error`. */
-  failed(held: DatabaseCredentials | undefined, error: VaultCredentialError, now: number): DatabaseCredentials {
+  /**
+   * A refresh failed: keeps `held` while it is valid, or past its end through a vault outage when
+   * `serveHeldLoginWhileVaultUnavailable` is set; otherwise throws `error`.
+   */
+  failed(
+    held: DatabaseCredentials | undefined,
+    error: VaultCredentialError,
+    now: number,
+    forced: boolean,
+  ): DatabaseCredentials {
     this.retryNotBefore = now + this.options.failureRetryDelayMs;
     if (held !== undefined && now < held.expiresAt) {
       this.logger.warn(
@@ -125,6 +147,26 @@ export class CredentialLifecycle {
           error.message,
       );
       return held;
+    }
+    const since = this.unavailableSince;
+    if (held !== undefined && !forced && this.options.serveHeldLoginWhileVaultUnavailable && isUnavailable(error)) {
+      if (since === undefined) {
+        this.unavailableSince = now;
+        this.logger.warn(
+          `The vault cannot be reached; serving the database login ${held.username} past its planned end until the ` +
+            `vault answers or the database rejects it: ${error.message}`,
+        );
+      } else {
+        this.logger.debug(
+          `The vault still cannot be reached after ${seconds(now - since)} s; still serving the database login ` +
+            `${held.username}: ${error.message}`,
+        );
+      }
+      return held;
+    }
+    if (since !== undefined) {
+      this.unavailableSince = undefined;
+      this.logger.warn(`Stopped serving the held database login: ${error.message}`);
     }
     this.logger.error(`Reading the database login from the vault failed: ${error.message}`);
     throw error;

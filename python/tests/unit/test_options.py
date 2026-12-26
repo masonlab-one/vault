@@ -18,6 +18,7 @@ def test_defaults_match_the_dotnet_package() -> None:
     assert (options.invalidation_gap, options.retired_pool_drain_time, options.request_timeout) == (5, 30, 10)
     assert options.revoke_retired_leases is True
     assert options.keep_login_fresh is False
+    assert options.serve_held_login_while_vault_unavailable is False
 
 
 def test_every_problem_is_listed() -> None:

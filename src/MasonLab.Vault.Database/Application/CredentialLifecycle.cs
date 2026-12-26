@@ -6,7 +6,8 @@ namespace MasonLab.Vault.Database.Application;
 /// <summary>
 /// Holds the current database login and decides when to read, renew or re-issue it. Concurrent callers share one vault
 /// call; a login past its refresh time keeps being served while a background refresh runs, and a failed background
-/// refresh keeps it until it expires.
+/// refresh keeps it until it expires. With <see cref="VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable"/>, a vault
+/// that cannot be reached keeps the held login in use past its end, until the vault answers or the database rejects it.
 /// </summary>
 internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions options, TimeProvider timeProvider, ILogger logger)
 {
@@ -16,6 +17,7 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
     private bool reissue;
     private bool fromRejection;
     private DateTimeOffset retryNotBefore = DateTimeOffset.MinValue;
+    private DateTimeOffset? unavailableSince;
     private VaultToken? token;
     private string? issuingToken;
 
@@ -31,7 +33,22 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
         }
     }
 
-    /// <summary>The login to use now; waits only when there is none or it has expired.</summary>
+    /// <summary>When the held login started being served past its end because the vault could not be reached; null otherwise.</summary>
+    public DateTimeOffset? UnavailableSince
+    {
+        get
+        {
+            lock (gate)
+            {
+                return unavailableSince;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The login to use now; waits only when there is none or it has expired (and is not being served through a vault
+    /// outage).
+    /// </summary>
     public ValueTask<DatabaseCredentials> GetAsync(CancellationToken cancellationToken)
     {
         Task<DatabaseCredentials> wait;
@@ -39,7 +56,7 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
         {
             var now = timeProvider.GetUtcNow();
             var held = current;
-            if (held is not null && now < held.ExpiresAt)
+            if (held is not null && (now < held.ExpiresAt || (unavailableSince is not null && !reissue)))
             {
                 if (now >= held.RefreshAt && refreshing is null && now >= retryNotBefore)
                 {
@@ -135,6 +152,18 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
         exception is VaultCredentialException or HttpRequestException or OperationCanceledException or IOException
             or ObjectDisposedException;
 
+    /// <summary>
+    /// The vault did not answer, or answered that it cannot serve now (5xx, such as 503 when sealed or in standby). A
+    /// refusal (4xx) or an answer that is not a login is not an outage.
+    /// </summary>
+    internal static bool IsUnavailable(Exception exception) => exception switch
+    {
+        VaultCredentialException { StatusCode: >= 500 } => true,
+        VaultCredentialException { StatusCode: null, InnerException: HttpRequestException or OperationCanceledException } => true,
+        VaultCredentialException => false,
+        _ => exception is HttpRequestException or OperationCanceledException or IOException,
+    };
+
     private async Task<DatabaseCredentials> RefreshAsync(DatabaseCredentials? held)
     {
         bool forced;
@@ -146,6 +175,7 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
         try
         {
             var fresh = await FetchAsync(held, forced).ConfigureAwait(false);
+            DateTimeOffset? outageStart;
             lock (gate)
             {
                 current = fresh;
@@ -153,6 +183,13 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
                 fromRejection = forced;
                 refreshing = null;
                 retryNotBefore = DateTimeOffset.MinValue;
+                outageStart = unavailableSince;
+                unavailableSince = null;
+            }
+
+            if (outageStart is { } start)
+            {
+                Log.VaultAnswered(logger, timeProvider.GetUtcNow() - start, fresh.Username);
             }
 
             if (held is not null && held.Username == fresh.Username && !string.Equals(held.Password, fresh.Password, StringComparison.Ordinal))
@@ -166,17 +203,46 @@ internal sealed class CredentialLifecycle(IVaultApi api, VaultDatabaseOptions op
         catch (Exception exception) when (IsVaultFailure(exception))
         {
             var now = timeProvider.GetUtcNow();
+            var reason = Describe(exception);
+            if (held is not null && now < held.ExpiresAt)
+            {
+                lock (gate)
+                {
+                    refreshing = null;
+                    retryNotBefore = now + options.FailureRetryDelay;
+                }
+
+                Log.RefreshFailedKeeping(logger, held.Username, held.ExpiresAt, reason);
+                return held;
+            }
+
+            var kept = !forced && options.ServeHeldLoginWhileVaultUnavailable && IsUnavailable(exception) ? held : null;
+            DateTimeOffset? outageStart;
             lock (gate)
             {
                 refreshing = null;
                 retryNotBefore = now + options.FailureRetryDelay;
+                outageStart = unavailableSince;
+                unavailableSince = kept is null ? null : outageStart ?? now;
             }
 
-            var reason = Describe(exception);
-            if (held is not null && now < held.ExpiresAt)
+            if (kept is not null)
             {
-                Log.RefreshFailedKeeping(logger, held.Username, held.ExpiresAt, reason);
-                return held;
+                if (outageStart is { } start)
+                {
+                    Log.StillUnavailable(logger, kept.Username, now - start, reason);
+                }
+                else
+                {
+                    Log.ServingHeldLogin(logger, kept.Username, kept.ExpiresAt, reason);
+                }
+
+                return kept;
+            }
+
+            if (outageStart is not null)
+            {
+                Log.OutageEnded(logger, reason);
             }
 
             Log.RefreshFailed(logger, reason);
