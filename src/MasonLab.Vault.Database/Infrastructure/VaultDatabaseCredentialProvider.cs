@@ -66,6 +66,13 @@ public sealed class VaultDatabaseCredentialProvider : IDisposable
     /// <summary>The login last read, or null before the first read.</summary>
     public DatabaseCredentials? Current => lifecycle.Current;
 
+    /// <summary>
+    /// When the provider started serving the held login past its planned end because the vault could not be reached
+    /// (<see cref="VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable"/>); null while the vault serves logins. A
+    /// health check can report Degraded while it is set.
+    /// </summary>
+    public DateTimeOffset? VaultUnavailableSince => lifecycle.UnavailableSince;
+
     /// <summary>The clock the provider times logins with; data sources time pool draining with it too.</summary>
     public TimeProvider TimeProvider { get; }
 
@@ -73,11 +80,13 @@ public sealed class VaultDatabaseCredentialProvider : IDisposable
 
     /// <summary>
     /// The login to use now. Waits for the vault only when there is no login yet or the held one has expired; past its
-    /// refresh time the held login is returned while a background refresh runs.
+    /// refresh time the held login is returned while a background refresh runs. With
+    /// <see cref="VaultDatabaseOptions.ServeHeldLoginWhileVaultUnavailable"/>, an expired login is returned too while the
+    /// vault cannot be reached.
     /// </summary>
     /// <param name="cancellationToken">Stops the wait (not the shared vault call).</param>
     /// <returns>The current login.</returns>
-    /// <exception cref="VaultCredentialException">The vault did not serve a login and none is held.</exception>
+    /// <exception cref="VaultCredentialException">The vault did not serve a login and none can be used.</exception>
     public ValueTask<DatabaseCredentials> GetCredentialsAsync(CancellationToken cancellationToken = default) => lifecycle.GetAsync(cancellationToken);
 
     /// <summary>The login to use now, blocking only when <see cref="GetCredentialsAsync"/> would wait.</summary>

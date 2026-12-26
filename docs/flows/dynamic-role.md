@@ -67,12 +67,16 @@ sequenceDiagram
 | `RefreshRatio` | 2/3 | Share of the remaining lease after which it is renewed or replaced. |
 | `RetiredPoolDrainTime` | 30 seconds | How long a replaced pool keeps serving before it is disposed. |
 | `RevokeRetiredLeases` | true | Revoke a replaced login's lease after the drain. Needs `update` on `sys/leases/revoke`. |
+| `ServeHeldLoginWhileVaultUnavailable` | false | Keep the login past its lease end while the vault cannot be reached. |
 
 ## Failure modes
 
 - **A connection held longer than the lease:** the vault drops the login at lease end; most databases keep sessions
   that are already open (SQL Server's revocation ends them), but the login cannot open new ones. Keep `max_ttl` well
   above your longest connection.
+- **The vault is down when the lease ends:** opens fail with `VaultCredentialException` until the vault answers. With
+  `ServeHeldLoginWhileVaultUnavailable` the held user keeps being used, since the vault is not there to drop it: see
+  [Ride out a vault outage](../troubleshooting.md#ride-out-a-vault-outage).
 - **Revocation denied (403):** logged as a warning; the login expires at its max TTL instead.
 - **The lease was revoked early** (by an operator, or the token expired): see
   [Recover from a rejected login](rejected-login.md).

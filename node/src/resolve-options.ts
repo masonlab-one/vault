@@ -46,6 +46,7 @@ export function resolveOptions(options: VaultDatabaseOptions): ResolvedOptions {
     staticRecheckIntervalMs: options.staticRecheckIntervalMs ?? 60_000,
     rotationGraceMs: options.rotationGraceMs ?? 2_000,
     failureRetryDelayMs: options.failureRetryDelayMs ?? 15_000,
+    serveHeldLoginWhileVaultUnavailable: options.serveHeldLoginWhileVaultUnavailable ?? false,
     invalidationGapMs: options.invalidationGapMs ?? 5_000,
     retiredPoolDrainTimeMs: options.retiredPoolDrainTimeMs ?? 30_000,
     revokeRetiredLeases: options.revokeRetiredLeases ?? true,

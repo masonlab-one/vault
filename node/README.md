@@ -99,6 +99,7 @@ server's RSA key, which recent mysql2 releases only fetch with `allowPublicKeyRe
 | `retiredPoolDrainTimeMs`, `revokeRetiredLeases`                | 30 000, true          | How long a replaced dynamic user keeps working before its lease is revoked.                                                               |
 | `keepLoginFresh`                                               | false                 | Renew in the background even with no database traffic.                                                                                    |
 | `failureRetryDelayMs`, `invalidationGapMs`, `requestTimeoutMs` | 15 000, 5 000, 10 000 | Retry pacing and the vault request timeout.                                                                                               |
+| `serveHeldLoginWhileVaultUnavailable`                          | false                 | Keep using the held login past its end while the vault cannot be reached or is sealed.                                                    |
 
 The second constructor argument takes `fetch` (undici's, for a custom CA or proxy agent), `clock` (for tests) and
 `logger` (`console`, pino, winston).

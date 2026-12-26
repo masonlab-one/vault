@@ -88,6 +88,7 @@ export class VaultDatabaseCredentialProvider {
     invalidate(rejected: DatabaseCredentials): boolean;
     readonly options: VaultDatabaseOptions;
     get pendingRetirements(): number;
+    get vaultUnavailableSince(): number | undefined;
 }
 
 // @public
@@ -106,6 +107,7 @@ export interface VaultDatabaseOptions {
     readonly role: string;
     readonly roleKind?: VaultRoleKind;
     readonly rotationGraceMs?: number;
+    readonly serveHeldLoginWhileVaultUnavailable?: boolean;
     readonly staticRecheckIntervalMs?: number;
 }
 

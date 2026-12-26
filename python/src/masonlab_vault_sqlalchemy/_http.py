@@ -17,6 +17,10 @@ if TYPE_CHECKING:
 _MAX_ERROR_LENGTH = 200
 
 
+class VaultUnreachableError(VaultCredentialError):
+    """The vault did not answer: a failed connection or a timeout. Callers see a :class:`VaultCredentialError`."""
+
+
 @dataclass(frozen=True, slots=True)
 class VaultCall:
     """One vault request; ``step`` names it in errors."""
@@ -61,8 +65,8 @@ class VaultHttp:
     def transport_error(self, call: VaultCall, error: httpx.HTTPError) -> VaultCredentialError:
         """The error for a request that did not get an answer."""
         if isinstance(error, httpx.TimeoutException):
-            return VaultCredentialError(f"The {call.step} at {self._authority} timed out.")
-        return VaultCredentialError(
+            return VaultUnreachableError(f"The {call.step} at {self._authority} timed out.")
+        return VaultUnreachableError(
             f"The {call.step} could not reach the vault at {self._authority}: "
             f"connection failed ({type(error).__name__})."
         )
