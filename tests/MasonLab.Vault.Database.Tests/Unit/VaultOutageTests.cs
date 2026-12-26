@@ -73,7 +73,7 @@ public sealed class VaultOutageTests
         h.Clock.Advance(h.Options.FailureRetryDelay);
         await h.Provider.GetCredentialsAsync(Cancel);
         await Waits.ForAsync(() => h.Vault.Count(Creds) == tries + 1);
-        await Waits.ForAsync(() => h.Logs.Exists(l => l.Message.Contains("still cannot be reached", StringComparison.Ordinal)));
+        await Waits.ForAsync(() => HasLog(h, LogLevel.Debug, "still cannot be reached"));
 
         Assert.Single(h.Logs, l => l.Level == LogLevel.Warning && l.Message.Contains("past its planned end", StringComparison.Ordinal));
     }
@@ -91,7 +91,8 @@ public sealed class VaultOutageTests
 
         Assert.Equal(h.Clock.GetUtcNow() + TimeSpan.FromSeconds(300), next.ExpiresAt);
         Assert.Null(h.Provider.VaultUnavailableSince);
-        Assert.Contains(h.Logs, l => l.Level == LogLevel.Information && l.Message.Contains("The vault answered again", StringComparison.Ordinal));
+        // The log line follows the swap of the login, outside the lock, so it can land a moment later.
+        await Waits.ForAsync(() => HasLog(h, LogLevel.Information, "The vault answered again"));
     }
 
     [Fact]
@@ -143,6 +144,14 @@ public sealed class VaultOutageTests
         Assert.False(Application.CredentialLifecycle.IsUnavailable(new VaultCredentialException("rate limited", 429)));
         Assert.False(Application.CredentialLifecycle.IsUnavailable(new VaultCredentialException("no login here")));
         Assert.False(Application.CredentialLifecycle.IsUnavailable(new VaultCredentialException("token file", new IOException("gone"))));
+    }
+
+    private static bool HasLog(Harness h, LogLevel level, string text)
+    {
+        lock (h.Logs)
+        {
+            return h.Logs.Exists(l => l.Level == level && l.Message.Contains(text, StringComparison.Ordinal));
+        }
     }
 
     private static async Task<Harness> ExpiredDynamicAsync(bool serveHeld, string? json = null, HttpStatusCode status = HttpStatusCode.OK)
