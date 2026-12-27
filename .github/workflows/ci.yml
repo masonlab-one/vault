@@ -141,7 +141,7 @@ jobs:
         run: |
           grep -qF 'Documentation = "https://docs.masonlab.one/packages/vault/"' pyproject.toml || { echo "::error::pyproject.toml must link https://docs.masonlab.one/packages/vault/"; exit 1; }
           grep -qF "https://docs.masonlab.one/packages/vault/" README.md || { echo "::error::python/README.md must link https://docs.masonlab.one/packages/vault/"; exit 1; }
-      - uses: astral-sh/setup-uv@v8.1.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: python/uv.lock
